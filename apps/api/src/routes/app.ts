@@ -229,8 +229,16 @@ app.post('/bills/:id/claim', requireUser, async (c) => {
 
 // Payments -------------------------------------------------------------------------------------------------------
 
+const BankDetails = z.object({
+  bankName: z.string().trim().min(2).max(60),
+  accountNumber: z.string().regex(/^\d{10}$/, 'Account number must be 10 digits'),
+  accountName: z.string().trim().max(80).optional(),
+})
+
 const BuildInput = z.object({
-  kind: z.enum(['pay', 'save', 'split']),
+  kind: z.enum(['pay', 'save', 'split', 'bank']),
+  // bank: pay a shop's Nigerian bank account in naira
+  bank: BankDetails.optional(),
   payMint: z.string().min(32).max(44),
   // pay: a Solana Pay transfer request, or a local price to convert
   recipient: z.string().min(32).max(44).optional(),
@@ -279,6 +287,16 @@ app.post('/pay/build', requireUser, async (c) => {
     label = bill.merchant ? `Split at ${bill.merchant}` : 'Split'
     usdc = undefined
   }
+  if (input.kind === 'bank') {
+    if (!input.bank) fail(400, 'bank details are required')
+    if (!config.SETTLEMENT_WALLET) fail(503, "Bank payouts aren't switched on yet")
+    if (!localAmount) fail(400, 'amount is required')
+    if (localAmount > config.PAYOUT_MAX_NGN) fail(400, `Bank payouts are limited to ₦${config.PAYOUT_MAX_NGN.toLocaleString('en')} for now`)
+    currency = 'NGN'
+    recipient = config.SETTLEMENT_WALLET
+    label = input.bank.accountName || input.bank.bankName
+    usdc = undefined
+  }
   if (!recipient) fail(400, 'recipient is required')
   if (usdc == null) {
     if (!localAmount || !currency) fail(400, 'Give usdcAmount, or amount and currency')
@@ -296,6 +314,10 @@ app.post('/pay/build', requireUser, async (c) => {
   const [{ id: paymentId }] = await db()`insert into payments (wallet, kind, label, recipient, local_amount, currency, pay_mint, pay_symbol, usdc_amount, fee_usdc, fee_waived, reference, goal_id, bill_id, line_ids, signer)
     values (${wallet}, ${input.kind}, ${label}, ${recipient}, ${localAmount}, ${currency}, ${input.payMint}, ${safety.symbol}, ${usdc}, ${feeUsdc}, ${feeWaived && !!config.FEE_WALLET},
       ${input.references?.[0] ?? null}, ${input.goalId ?? null}, ${input.billId ?? null}, ${lineIds}, 'mwa') returning id`
+  if (input.kind === 'bank' && input.bank) {
+    await db()`insert into payouts (payment_id, wallet, bank_name, account_number, account_name, amount_ngn, usdc_amount)
+      values (${paymentId}, ${wallet}, ${input.bank.bankName}, ${input.bank.accountNumber}, ${input.bank.accountName ?? null}, ${localAmount}, ${usdc})`
+  }
 
   // Saving USDC needs no transaction: it already sits in the wallet, so we only set it aside for the goal.
   if (input.kind === 'save' && input.payMint === USDC) {
@@ -312,7 +334,7 @@ app.post('/pay/build', requireUser, async (c) => {
       usdcAtomic: toAtomic(usdc),
       feeAtomic: toAtomic(feeUsdc),
       references: input.references,
-      memo: input.message ?? (input.kind === 'split' ? 'Worth It split' : undefined),
+      memo: input.message ?? (input.kind === 'split' ? 'Worth It split' : input.kind === 'bank' ? 'Worth It bank payout' : undefined),
     })
     const decimals = input.payMint === WSOL ? 9 : (await getHoldings(wallet)).find((h) => h.mint === input.payMint)?.decimals ?? 6
     const payAmount = fromAtomic(built.payAtomic, decimals)
@@ -354,5 +376,8 @@ app.get('/payments/:id', requireUser, async (c) => {
   const [row] = await db()`select id, kind, label, recipient, local_amount, currency, pay_symbol, pay_amount, usdc_amount, fee_usdc, fee_waived, route, status, signature, created_at, confirmed_at
     from payments where id = ${c.req.param('id')} and wallet = ${c.var.wallet}`
   if (!row) fail(404, 'Payment not found')
-  return c.json(row)
+  const [payout] = row.kind === 'bank'
+    ? await db()`select status, bank_name, account_number, account_name, amount_ngn, provider, provider_ref, updated_at, sent_at from payouts where payment_id = ${row.id}`
+    : []
+  return c.json({ ...row, payout: payout ?? null })
 })

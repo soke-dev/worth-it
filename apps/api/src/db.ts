@@ -139,6 +139,26 @@ export async function migrate() {
       ok boolean not null,
       created_at timestamptz not null default now()
     );
+    -- Naira payouts to a shop's bank account, funded by a USDC payment to the settlement wallet.
+    -- status: waiting (payment not confirmed yet) -> pending (USDC received, naira owed) -> sent | failed
+    create table if not exists payouts (
+      id uuid primary key default gen_random_uuid(),
+      payment_id uuid not null unique,
+      wallet text not null,
+      bank_name text not null,
+      account_number text not null,
+      account_name text,
+      amount_ngn numeric not null,
+      usdc_amount numeric not null,
+      status text not null default 'waiting',
+      provider text,
+      provider_ref text,
+      note text,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now(),
+      sent_at timestamptz
+    );
+    create index if not exists payouts_status on payouts(status, created_at desc);
   `)
 }
 

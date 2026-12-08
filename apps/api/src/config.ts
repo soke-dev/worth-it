@@ -14,6 +14,9 @@ const Env = z.object({
   JUPITER_API_KEY: z.string().optional(),
   FEE_BPS: z.coerce.number().int().min(0).max(100).default(30),
   FEE_WALLET: z.string().optional(),
+  // Receives the USDC for naira bank payouts; Money Moves turns it into a bank transfer to the shop.
+  SETTLEMENT_WALLET: z.string().optional(),
+  PAYOUT_MAX_NGN: z.coerce.number().positive().default(200_000),
   SKR_MINT: z.string().optional(),
   EXPO_ACCESS_TOKEN: z.string().optional(),
   PRIORITY_MICROLAMPORTS: z.coerce.number().int().min(0).default(20_000),

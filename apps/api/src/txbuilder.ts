@@ -203,4 +203,8 @@ export async function afterConfirmed(paymentId: string) {
   if (p.kind === 'split' && p.line_ids?.length) {
     await db()`update bill_lines set paid_payment_id = ${paymentId} where id = any(${p.line_ids}) and claimed_by = ${p.wallet}`
   }
+  if (p.kind === 'bank') {
+    // The USDC is in the settlement wallet: the shop is now owed its naira.
+    await db()`update payouts set status = 'pending', updated_at = now() where payment_id = ${paymentId} and status = 'waiting'`
+  }
 }

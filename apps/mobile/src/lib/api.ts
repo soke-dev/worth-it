@@ -105,7 +105,7 @@ export type Built = {
 
 export type Payment = {
   id: string
-  kind: 'pay' | 'save' | 'split'
+  kind: 'pay' | 'save' | 'split' | 'bank'
   label: string | null
   recipient: string
   local_amount: string | null
@@ -120,6 +120,19 @@ export type Payment = {
   signature: string | null
   created_at: string
   confirmed_at: string | null
+  /** Bank payments only: the naira transfer to the shop. */
+  payout?: Payout | null
+}
+
+export type Payout = {
+  status: 'waiting' | 'pending' | 'sent' | 'failed'
+  bank_name: string
+  account_number: string
+  account_name: string | null
+  amount_ngn: string
+  provider: string | null
+  provider_ref: string | null
+  sent_at: string | null
 }
 
 export type BillLine = { id: string; name: string; amount: number; claimedBy: string | null; mine: boolean; paid: boolean }

@@ -144,6 +144,29 @@ admin.get('/payments', async (c) => {
   return c.json(rows)
 })
 
+// Naira payouts: USDC reached the settlement wallet; the shop's bank is owed naira.
+admin.get('/payouts', async (c) => {
+  const rows = await db()`select o.*, p.signature, p.pay_symbol, p.pay_amount, p.status as payment_status
+    from payouts o join payments p on p.id = o.payment_id
+    where o.status <> 'waiting' or o.created_at > now() - interval '1 day'
+    order by (o.status = 'pending') desc, o.created_at desc limit 200`
+  return c.json({ settlementWallet: config.SETTLEMENT_WALLET ?? null, maxNgn: config.PAYOUT_MAX_NGN, rows })
+})
+
+admin.post('/payouts/:id', async (c) => {
+  const input = z
+    .object({ status: z.enum(['sent', 'failed', 'pending']), providerRef: z.string().trim().max(120).optional(), note: z.string().trim().max(300).optional() })
+    .parse(await c.req.json().catch(() => ({})))
+  const [row] = await db()`select status from payouts where id = ${c.req.param('id')}`
+  if (!row) fail(404, 'Payout not found')
+  if (row.status === 'waiting') fail(409, "The customer's payment hasn't confirmed yet")
+  await db()`update payouts set status = ${input.status}, provider = ${input.status === 'sent' ? 'Money Moves' : null},
+      provider_ref = ${input.providerRef ?? null}, note = ${input.note ?? null}, updated_at = now(),
+      sent_at = ${input.status === 'sent' ? db()`now()` : null}
+    where id = ${c.req.param('id')}`
+  return c.json({ ok: true })
+})
+
 admin.get('/users', async (c) => {
   const filter = c.req.query('filter')
   const rows = await db()`select u.*,

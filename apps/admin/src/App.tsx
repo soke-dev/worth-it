@@ -16,11 +16,12 @@ function LogoMark({ size = 28 }: { size?: number }) {
   )
 }
 
-type Page = 'overview' | 'tokens' | 'payments' | 'users'
+type Page = 'overview' | 'tokens' | 'payments' | 'payouts' | 'users'
 const PAGES: { id: Page; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'tokens', label: 'Tokens and risk' },
   { id: 'payments', label: 'Payments and splits' },
+  { id: 'payouts', label: 'Naira payouts' },
   { id: 'users', label: 'Users, goals and alerts' },
 ]
 
@@ -83,6 +84,7 @@ export function App() {
         {page === 'overview' && <Overview />}
         {page === 'tokens' && <Tokens />}
         {page === 'payments' && <Payments />}
+        {page === 'payouts' && <Payouts />}
         {page === 'users' && <Users />}
       </main>
     </div>
@@ -138,7 +140,7 @@ function Head({ kicker, title, right }: { kicker: string; title: string; right?:
 }
 
 function Status({ s }: { s: string }) {
-  const map: Record<string, string> = { confirmed: 'ok', offered: 'ok', sent: 'warn', review: 'warn', built: 'warn', failed: 'bad', hidden: 'bad', expired: 'bad' }
+  const map: Record<string, string> = { confirmed: 'ok', offered: 'ok', paid: 'ok', pending: 'warn', waiting: 'warn', sent: 'warn', review: 'warn', built: 'warn', failed: 'bad', hidden: 'bad', expired: 'bad' }
   return <span className={`status ${map[s] ?? 'warn'}`}>{s[0].toUpperCase() + s.slice(1)}</span>
 }
 
@@ -635,6 +637,188 @@ function Payments() {
                   </dd>
                 </dl>
                 {cur.error && <p className="note">{cur.error}</p>}
+              </aside>
+            )}
+          </div>
+        </>
+      )}
+    </>
+  )
+}
+
+// Naira payouts ----------------------------------------------------------------------------------------------------
+
+type PayoutRow = {
+  id: string
+  payment_id: string
+  wallet: string
+  bank_name: string
+  account_number: string
+  account_name: string | null
+  amount_ngn: string
+  usdc_amount: string
+  status: 'waiting' | 'pending' | 'sent' | 'failed'
+  provider_ref: string | null
+  note: string | null
+  created_at: string
+  sent_at: string | null
+  signature: string | null
+  pay_symbol: string | null
+  pay_amount: string | null
+}
+
+function Payouts() {
+  const { data, error, reload } = useLoad<{ settlementWallet: string | null; maxNgn: number; rows: PayoutRow[] }>('/payouts')
+  const [sel, setSel] = useState(0)
+  const [ref, setRef] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  const rows = data?.rows ?? []
+  const cur = rows[sel]
+  const owed = rows.filter((r) => r.status === 'pending')
+
+  async function mark(status: 'sent' | 'failed' | 'pending') {
+    if (!cur) return
+    setBusy(true)
+    setMsg(null)
+    try {
+      await api(`/payouts/${cur.id}`, { method: 'POST', body: JSON.stringify({ status, providerRef: ref || undefined }) })
+      setRef('')
+      reload()
+    } catch (e) {
+      setMsg((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <Head kicker="USDC IN, NAIRA OUT TO THE SHOP'S BANK" title="Naira payouts" />
+      {!data ? (
+        <Loading error={error} />
+      ) : (
+        <>
+          <div className="kpis">
+            <div>
+              <span>To pay out now</span>
+              <b>{owed.length}</b>
+            </div>
+            <div>
+              <span>Naira owed</span>
+              <b>
+                {fmt.num(owed.reduce((s, r) => s + Number(r.amount_ngn), 0))} <i>NGN</i>
+              </b>
+            </div>
+            <div>
+              <span>Sent</span>
+              <b>{rows.filter((r) => r.status === 'sent').length}</b>
+            </div>
+            <div>
+              <span>Settlement wallet</span>
+              <b className="mono" style={{ fontSize: 16 }}>
+                {data.settlementWallet ? fmt.short(data.settlementWallet) : 'Not set'}
+              </b>
+            </div>
+          </div>
+          <div className="row top">
+            <section className="card grow2 flush scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>TIME</th>
+                    <th>SHOP</th>
+                    <th>BANK</th>
+                    <th className="r">NAIRA</th>
+                    <th className="r">USDC IN</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r, i) => (
+                    <tr key={r.id} className={i === sel ? 'sel' : ''}>
+                      <td>
+                        <button className="rowbtn mono" onClick={() => setSel(i)}>
+                          {fmt.time(r.created_at)}
+                        </button>
+                      </td>
+                      <td>
+                        <b>{r.account_name ?? '—'}</b>
+                      </td>
+                      <td className="mono">
+                        {r.bank_name} · {r.account_number}
+                      </td>
+                      <td className="r mono">{fmt.num(Number(r.amount_ngn))}</td>
+                      <td className="r mono">{fmt.num(Number(r.usdc_amount), 2)}</td>
+                      <td>
+                        <Status s={r.status === 'sent' ? 'paid' : r.status} />
+                      </td>
+                    </tr>
+                  ))}
+                  {rows.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="muted">
+                        No bank payouts yet. They appear here when someone pays a shop by transfer.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </section>
+            {cur && (
+              <aside className="card grow1" aria-label="Payout detail">
+                <span className="kicker">PAYOUT · {fmt.time(cur.created_at)}</span>
+                <div className="big mono">₦{fmt.num(Number(cur.amount_ngn))}</div>
+                <Status s={cur.status === 'sent' ? 'paid' : cur.status} />
+                <dl className="dl">
+                  <dt>Bank</dt>
+                  <dd>{cur.bank_name}</dd>
+                  <dt>Account number</dt>
+                  <dd className="mono">{cur.account_number}</dd>
+                  <dt>Account name</dt>
+                  <dd>{cur.account_name ?? '—'}</dd>
+                  <dt>Customer paid</dt>
+                  <dd className="mono">
+                    {cur.pay_amount ? fmt.num(Number(cur.pay_amount), 4) : '—'} {cur.pay_symbol} → {fmt.num(Number(cur.usdc_amount), 2)} USDC
+                  </dd>
+                  <dt>On chain</dt>
+                  <dd>
+                    {cur.signature ? (
+                      <a className="mono" href={`https://solscan.io/tx/${cur.signature}`} target="_blank" rel="noreferrer">
+                        {fmt.short(cur.signature)} ↗
+                      </a>
+                    ) : (
+                      'Not confirmed yet'
+                    )}
+                  </dd>
+                  <dt>Money Moves ref</dt>
+                  <dd className="mono">{cur.provider_ref ?? '—'}</dd>
+                </dl>
+                {cur.status === 'pending' || cur.status === 'failed' ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <label className="muted" htmlFor="mmref">
+                      Send ₦{fmt.num(Number(cur.amount_ngn))} to this account in Money Moves, then record it.
+                    </label>
+                    <input id="mmref" placeholder="Money Moves reference (optional)" value={ref} onChange={(e) => setRef(e.target.value)} />
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button className="btn" disabled={busy} onClick={() => mark('sent')}>
+                        Mark sent
+                      </button>
+                      {cur.status === 'pending' && (
+                        <button className="btn" style={{ background: '#fff', color: 'var(--ink)', border: '1px solid #c9c5b9' }} disabled={busy} onClick={() => mark('failed')}>
+                          Mark failed
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : cur.status === 'sent' ? (
+                  <button className="rowbtn" disabled={busy} onClick={() => mark('pending')}>
+                    Reopen
+                  </button>
+                ) : (
+                  <p className="note">Waiting for the customer's payment to confirm.</p>
+                )}
+                {msg && <p className="err">{msg}</p>}
               </aside>
             )}
           </div>

@@ -8,6 +8,7 @@ import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { CURRENCIES } from '@/lib/config'
 import { money } from '@/lib/format'
+import { parseBankDetails } from '@/lib/parse-bank'
 import { findPrice, parseReceipt } from '@/lib/parse-price'
 import { useKeyboardHeight } from '@/lib/keyboard'
 import { useSession } from '@/lib/session'
@@ -57,6 +58,12 @@ export default function ScanScreen() {
         if (!price) return setMessage('No price found. Get closer to the tag, or type it in.')
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
         router.push({ pathname: '/result', params: { amount: String(price.amount), currency: price.currency ?? currency, source: 'scan' } })
+      } else if (mode === 'qr') {
+        // Pay mode: the shutter reads a "pay by transfer" sign; Solana Pay codes are read without it.
+        const bank = parseBankDetails(text)
+        if (!bank) return setMessage('No account number found. Get closer to the sign, or tap the keypad to type it.')
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
+        router.push({ pathname: '/bank', params: { ...bank, accountName: bank.accountName ?? '', ...(pendingAmount ? { amount: String(pendingAmount) } : {}), label: params.label ?? '' } })
       } else {
         const receipt = parseReceipt(text)
         if (!receipt.lines.length) return setMessage('No items found. Flatten the receipt and try again.')
@@ -138,7 +145,7 @@ export default function ScanScreen() {
           </Pressable>
           {pendingAmount ? (
             <View style={pill}>
-              <Text style={{ color: '#fff', fontFamily: f.semi, fontSize: 13 }}>Paying {money(pendingAmount, currency)}: scan the shop's code</Text>
+              <Text style={{ color: '#fff', fontFamily: f.semi, fontSize: 13 }}>Paying {money(pendingAmount, currency)}: scan their code or bank sign</Text>
             </View>
           ) : null}
         </View>
@@ -157,7 +164,7 @@ export default function ScanScreen() {
           </View>
         ) : (
           <T v="small" style={{ textAlign: 'center' }}>
-            {mode === 'price' ? 'Point at a price tag and tap the button.' : mode === 'receipt' ? 'Fit the whole receipt in the frame.' : "Point at the shop's Solana Pay code, or a friend's Split code."}
+            {mode === 'price' ? 'Point at a price tag and tap the button.' : mode === 'receipt' ? 'Fit the whole receipt in the frame.' : "Point at a Solana Pay or Split code, or tap to read the shop's bank details."}
           </T>
         )}
 
@@ -186,7 +193,7 @@ export default function ScanScreen() {
             [
               ['price', 'Price tag'],
               ['receipt', 'Receipt'],
-              ['qr', 'Pay QR'],
+              ['qr', 'Pay'],
             ] as const
           ).map(([m, label]) => (
             <Pressable
@@ -206,15 +213,20 @@ export default function ScanScreen() {
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Type a price instead" onPress={() => setManual((v) => !v)} style={side}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={mode === 'qr' ? 'Type bank details' : 'Type a price instead'}
+            onPress={() => (mode === 'qr' ? router.push({ pathname: '/bank', params: pendingAmount ? { amount: String(pendingAmount), label: params.label ?? '' } : {} }) : setManual((v) => !v))}
+            style={side}
+          >
             <Ionicons name="keypad-outline" size={20} color={c.ink} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={mode === 'qr' ? 'Scanning for a code' : 'Capture'}
-            disabled={mode === 'qr' || busy || !permission?.granted}
+            accessibilityLabel={mode === 'qr' ? 'Read bank details' : 'Capture'}
+            disabled={busy || !permission?.granted}
             onPress={capture}
-            style={{ width: 76, height: 76, borderRadius: 38, borderWidth: 2, borderColor: c.ink, padding: 5, opacity: mode === 'qr' ? 0.35 : 1 }}
+            style={{ width: 76, height: 76, borderRadius: 38, borderWidth: 2, borderColor: c.ink, padding: 5 }}
           >
             <View style={{ flex: 1, borderRadius: 33, backgroundColor: c.orange, alignItems: 'center', justifyContent: 'center' }}>{busy ? <ActivityIndicator color={c.ink} /> : null}</View>
           </Pressable>
