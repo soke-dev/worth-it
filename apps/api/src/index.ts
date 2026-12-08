@@ -11,6 +11,7 @@ import { hasDb, migrate } from './db.js'
 import { startGoalWorker } from './notify.js'
 import { admin } from './routes/admin.js'
 import { app as appRoutes } from './routes/app.js'
+import { links } from './routes/links.js'
 import { flushStats } from './stats.js'
 
 const server = new Hono()
@@ -27,6 +28,7 @@ server.onError((err, c) => {
 server.get('/health', (c) => c.json({ ok: true, db: hasDb() }))
 server.route('/v1', appRoutes)
 server.route('/admin/api', admin)
+server.route('/', links)
 
 // The admin web app is built into apps/admin/dist and served from /admin.
 const adminDist = fileURLToPath(new URL('../../admin/dist', import.meta.url))

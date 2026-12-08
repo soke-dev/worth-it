@@ -183,7 +183,7 @@ app.get('/bills', requireUser, async (c) => {
   return c.json(rows.map((r) => ({ ...r, isPayer: r.payer === c.var.wallet })))
 })
 
-async function loadBill(id: string) {
+export async function loadBill(id: string) {
   const [bill] = await db()`select * from bills where id = ${id}`
   if (!bill) fail(404, 'Bill not found')
   const lines = await db()`select l.*, p.status as pay_status from bill_lines l left join payments p on p.id = l.paid_payment_id

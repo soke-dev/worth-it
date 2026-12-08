@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Pressable, Share, Text, View } from 'react-native'
 import QRCode from 'react-native-qrcode-svg'
 import { api, type Bill } from '@/lib/api'
+import { API_URL } from '@/lib/config'
 import { money, short } from '@/lib/format'
 import { Button, Header, Kicker, Loading, Mono, Notice, Screen, T } from '@/ui/kit'
 import { c, f } from '@/ui/theme'
@@ -16,7 +17,8 @@ export default function BillScreen() {
   if (q.isLoading) return <Loading />
   if (!bill) return <Notice text={(q.error as Error)?.message ?? 'Bill not found'} tone="error" />
 
-  const link = `worthit://bill/${bill.id}`
+  // A web link: chat apps only make http(s) tappable. It opens the bill in Worth It (the scanner reads it too).
+  const link = `${API_URL}/bill/${bill.id}`
   const mine = bill.lines.filter((l) => l.mine && !l.paid)
   const myShare = mine.reduce((s, l) => s + l.amount, 0)
   const myTotal = myShare + (bill.subtotal > 0 ? (bill.tax * myShare) / bill.subtotal : 0)
@@ -42,7 +44,7 @@ export default function BillScreen() {
           <T v="small" style={{ textAlign: 'center' }}>
             Friends scan this in Worth It (Scan → Pay QR), tap what they had, and pay in any token. You get USDC.
           </T>
-          <Button title="Share link" kind="outline" icon="share-social-outline" style={{ alignSelf: 'stretch' }} onPress={() => Share.share({ message: `Pay your share in Worth It: ${link}` })} />
+          <Button title="Share link" kind="outline" icon="share-social-outline" style={{ alignSelf: 'stretch' }} onPress={() => Share.share({ message: `Split the bill${bill.merchant ? ` at ${bill.merchant}` : ''}: tap what you had and pay your share in Worth It.\n${link}` })} />
           <Mono size={12} color={c.muted}>
             PAID BACK {money(paidBack, bill.currency)} OF {money(bill.subtotal, bill.currency)}
           </Mono>
