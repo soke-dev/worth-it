@@ -72,8 +72,7 @@ export default function ConnectScreen() {
       <View style={{ marginTop: 'auto', gap: 12 }}>
         {error && <Notice text={error} tone="error" />}
         <Button title="Connect wallet" icon="wallet-outline" onPress={onConnect} loading={connecting} />
-        <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://www.coingecko.com')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
-          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#2FA84F' }} />
+        <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://www.coingecko.com')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontFamily: f.medium, fontSize: 12, color: c.muted }}>
             Live prices and rates by <Text style={{ color: c.orangeInk, fontFamily: f.semi }}>CoinGecko</Text>
           </Text>

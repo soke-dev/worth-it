@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { CURRENCIES } from '@/lib/config'
 import { money } from '@/lib/format'
 import { findPrice, parseReceipt } from '@/lib/parse-price'
+import { useKeyboardHeight } from '@/lib/keyboard'
 import { useSession } from '@/lib/session'
 import { parseSolanaPay } from '@/lib/solana-pay'
 import { Attribution, Button, Mono, T } from '@/ui/kit'
@@ -18,6 +19,7 @@ const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 type Mode = 'price' | 'receipt' | 'qr'
 
 export default function ScanScreen() {
+  const keyboard = useKeyboardHeight()
   const params = useLocalSearchParams<{ mode?: Mode; amount?: string; currency?: string; label?: string }>()
   const { user } = useSession()
   const [permission, requestPermission] = useCameraPermissions()
@@ -147,7 +149,7 @@ export default function ScanScreen() {
       ) : null}
       {mode === 'qr' && permission?.granted ? <View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: '22%', width: 240, height: 240, borderWidth: 2.5, borderColor: c.orange, borderRadius: 28 }} /> : null}
 
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: c.paper, borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 18, paddingTop: 12, gap: 14 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: keyboard, backgroundColor: c.paper, borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 18, paddingTop: 12, gap: 14 }}>
         <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: c.border }} />
         {message ? (
           <View style={{ padding: 12, borderRadius: 16, backgroundColor: c.warnBg }}>
