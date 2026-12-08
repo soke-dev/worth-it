@@ -4,6 +4,7 @@ import {
   PublicKey,
   TransactionInstruction,
   TransactionMessage,
+  VersionedMessage,
   VersionedTransaction,
 } from '@solana/web3.js'
 import {
@@ -157,8 +158,14 @@ export async function submitSigned(paymentId: string, wallet: string, signedB64:
   }
   const messageBytes = tx.message.serialize()
   if (Buffer.from(messageBytes).toString('base64') !== row.message_b64) {
-    await db()`update payments set status = 'failed', error = 'wallet changed the transaction' where id = ${paymentId}`
-    fail(422, 'Your wallet changed the transaction. Please try again or use another wallet.')
+    // Some wallets add a priority fee or Lighthouse safety checks before signing. Accept only those edits.
+    const problem = await checkWalletEdits(row.message_b64, tx.message)
+    if (problem) {
+      console.warn('wallet edit rejected', paymentId, problem)
+      await db()`update payments set status = 'failed', error = ${`wallet changed the transaction: ${problem}`.slice(0, 500)} where id = ${paymentId}`
+      fail(422, 'Your wallet changed the transaction in a way we can not pay the fee for. Please try again or use another wallet.')
+    }
+    console.log('accepted wallet edits', paymentId)
   }
   const user = new PublicKey(wallet)
   const signerKeys = tx.message.staticAccountKeys.slice(0, tx.message.header.numRequiredSignatures)
@@ -207,4 +214,63 @@ export async function afterConfirmed(paymentId: string) {
     // The USDC is in the settlement wallet: the shop is now owed its naira.
     await db()`update payouts set status = 'pending', updated_at = now() where payment_id = ${paymentId} and status = 'waiting'`
   }
+}
+
+// Wallet edits -------------------------------------------------------------------------------------------------------
+
+const COMPUTE_BUDGET = ComputeBudgetProgram.programId
+// Lighthouse: read-only assertions some wallets append to protect the user. They can only make a transaction fail.
+const LIGHTHOUSE = new PublicKey('L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95')
+const MAX_PRIORITY_LAMPORTS = 300_000
+
+type Ix = { programId: PublicKey; keys: { pubkey: PublicKey; isSigner: boolean; isWritable: boolean }[]; data: Buffer }
+
+async function decompile(message: VersionedMessage, tables: Map<string, AddressLookupTableAccount>) {
+  const addressLookupTableAccounts = message.addressTableLookups.map((l) => tables.get(l.accountKey.toBase58())!).filter(Boolean)
+  return TransactionMessage.decompile(message, { addressLookupTableAccounts })
+}
+
+const sameIx = (a: Ix, b: Ix) =>
+  a.programId.equals(b.programId) &&
+  Buffer.compare(Buffer.from(a.data), Buffer.from(b.data)) === 0 &&
+  a.keys.length === b.keys.length &&
+  a.keys.every((k, i) => k.pubkey.equals(b.keys[i].pubkey) && k.isSigner === b.keys[i].isSigner && k.isWritable === b.keys[i].isWritable)
+
+/** Returns why a wallet's edit can't be co-signed, or null when it only added a capped priority fee or Lighthouse checks. */
+export async function checkWalletEdits(builtB64: string, signed: VersionedMessage): Promise<string | null> {
+  const built = VersionedMessage.deserialize(Buffer.from(builtB64, 'base64'))
+  if (signed.header.numRequiredSignatures !== built.header.numRequiredSignatures) return 'signers changed'
+  const keys = new Set([...built.addressTableLookups, ...signed.addressTableLookups].map((l) => l.accountKey.toBase58()))
+  const tables = new Map<string, AddressLookupTableAccount>()
+  for (const k of keys) {
+    const t = (await connection.getAddressLookupTable(new PublicKey(k))).value
+    if (!t) return `lookup table ${k} not found`
+    tables.set(k, t)
+  }
+  const a = await decompile(built, tables)
+  const b = await decompile(signed, tables)
+  if (!a.payerKey.equals(b.payerKey)) return 'fee payer changed'
+  const sponsorKey = a.payerKey
+
+  const ours = (a.instructions as Ix[]).filter((ix) => !ix.programId.equals(COMPUTE_BUDGET))
+  const theirs = (b.instructions as Ix[]).filter((ix) => !ix.programId.equals(COMPUTE_BUDGET) && !ix.programId.equals(LIGHTHOUSE))
+  if (ours.length !== theirs.length || ours.some((ix, i) => !sameIx(ix, theirs[i]))) {
+    const progs = (b.instructions as Ix[]).map((ix) => ix.programId.toBase58().slice(0, 6)).join(',')
+    return `instructions changed (${progs})`
+  }
+  for (const ix of b.instructions as Ix[]) {
+    if (ix.programId.equals(LIGHTHOUSE) && ix.keys.some((k) => k.pubkey.equals(sponsorKey) && (k.isSigner || k.isWritable))) return 'added check uses the fee payer'
+  }
+  // Priority fee the wallet set, paid by our sponsor: keep it small.
+  let limit = 1_400_000
+  let price = 0n
+  for (const ix of b.instructions as Ix[]) {
+    if (!ix.programId.equals(COMPUTE_BUDGET)) continue
+    const d = Buffer.from(ix.data)
+    if (d[0] === 2 && d.length >= 5) limit = d.readUInt32LE(1)
+    else if (d[0] === 3 && d.length >= 9) price = d.readBigUInt64LE(1)
+  }
+  const priority = Number((price * BigInt(limit)) / 1_000_000n)
+  if (priority > MAX_PRIORITY_LAMPORTS) return `priority fee too high (${priority} lamports)`
+  return null
 }
