@@ -1,0 +1,30 @@
+export const c = {
+  paper: '#EFEDE6',
+  paper2: '#E3E0D7',
+  card: '#FFFFFF',
+  cardAlt: '#F6F4EE',
+  ink: '#121212',
+  ink2: '#3A3833',
+  muted: '#55534D',
+  faint: '#6B6860',
+  line: '#DCD9CF',
+  line2: '#ECE9E1',
+  border: '#C9C5B9',
+  orange: '#FF5B1F',
+  orangeInk: '#B83A0B',
+  peach: '#FFE3D6',
+  ok: '#1F6B34',
+  okBg: '#DDF0D3',
+  warn: '#8A4B00',
+  warnBg: '#FCE9C8',
+}
+
+export const f = {
+  regular: 'Geist_400Regular',
+  medium: 'Geist_500Medium',
+  semi: 'Geist_600SemiBold',
+  bold: 'Geist_700Bold',
+  mono: 'GeistMono_400Regular',
+  monoMedium: 'GeistMono_500Medium',
+  monoSemi: 'GeistMono_600SemiBold',
+}

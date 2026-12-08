@@ -1,0 +1,16 @@
+node_modules/
+android/
+ios/
+.expo/
+dist/
+web-build/
+.env
+.env.*
+*.apk
+*.keystore
+*.jks
+.agents/
+.claude/
+skills-lock.json
+# Expo builds on Linux run "npm install" without this Windows-made lockfile
+package-lock.json
