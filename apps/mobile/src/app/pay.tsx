@@ -6,7 +6,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { api, type Built, type WalletData } from '@/lib/api'
 import { amount as fmtAmount, money, short } from '@/lib/format'
 import { useSession, walletErrorMessage } from '@/lib/session'
-import { Attribution, Button, Card, Chip, Header, Notice, Row, Screen, Serif, T, TokenLogo } from '@/ui/kit'
+import { Attribution, Button, Card, Header, Notice, Row, Screen, Serif, T, TokenLogo } from '@/ui/kit'
 import { c, f } from '@/ui/theme'
 
 type Params = { recipient?: string; usdcAmount?: string; amount?: string; currency?: string; references?: string; label?: string; message?: string; kind?: 'pay' | 'split'; billId?: string }
@@ -89,7 +89,7 @@ export default function PayScreen() {
   const shop = p.label || (kind === 'split' ? 'Split' : 'Solana Pay')
   return (
     <Screen scroll>
-      <Header title={title} accent={accent} right={<Chip label="Mainnet" dot />} />
+      <Header title={title} accent={accent} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="storefront" size={22} color={c.orange} />
