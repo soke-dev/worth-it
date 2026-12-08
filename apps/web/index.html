@@ -48,6 +48,7 @@ nav.top .links a:hover { color: var(--ink); }
 .pill.lg span.t { height: 54px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: #fff; display: inline-flex; align-items: center; font-size: 18px; }
 .pill.lg span.a { width: 54px; height: 54px; border-radius: 50%; background: var(--orange); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; margin-left: -8px; transition: transform .35s var(--ease); }
 .pill.lg:hover span.a { transform: rotate(45deg); }
+.pill.solid { height: 62px; padding: 0 32px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 17px; justify-content: center; }
 .pill.line { height: 66px; padding: 0 26px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 17px; }
 
 .hero { text-align: center; padding: 70px 0 0; }
@@ -289,10 +290,8 @@ footer a { color: var(--ink2); }
   .hero h1 { font-size: 46px; }
   .hero p.lead { font-size: 17px; }
   .ctas.two { flex-wrap: nowrap; gap: 8px; }
-  .ctas.two .pill.lg { flex: 1.25 1 0; min-width: 0; }
-  .ctas.two .pill.lg span.t { flex: 1; justify-content: center; height: 50px; padding: 0 14px; font-size: 16px; }
-  .ctas.two .pill.lg span.a { width: 50px; height: 50px; }
-  .ctas.two .pill.line { flex: 1 1 0; min-width: 0; height: 62px; justify-content: center; padding: 0 12px; font-size: 16px; }
+  .ctas.two .pill.solid { flex: 1.2 1 0; min-width: 0; height: 58px; padding: 0 14px; font-size: 16px; }
+  .ctas.two .pill.line { flex: 1 1 0; min-width: 0; height: 58px; justify-content: center; padding: 0 12px; font-size: 16px; }
   .photo { min-height: 0; height: 440px; border-radius: 26px; }
   .g2 { top: 7%; right: 4%; } .g3 { right: 4%; bottom: 7%; }
   .glass .chip { font-size: 14px; }
@@ -316,8 +315,7 @@ footer a { color: var(--ink2); }
   .goalcard { padding: 22px; min-height: 0; }
   .tiles { grid-template-columns: minmax(0, 1fr); }
   .tile { min-height: 0; }
-  .final .ctas .pill.lg, .final .ctas .pill.line { flex: 1 1 100%; justify-content: center; }
-  .final .ctas .pill.lg span.t { flex: 1; justify-content: center; }
+  .final .ctas .pill.solid, .final .ctas .pill.line { flex: 1 1 100%; justify-content: center; }
   .dl { right: 12px; bottom: 12px; padding: 8px 14px 8px 8px; }
   .dl img { width: 52px; height: 52px; }
   .wrap { width: calc(100% - 28px); }
@@ -366,7 +364,7 @@ footer a { color: var(--ink2); }
     <h1 class="reveal">Every price tag, in your <em class="s">crypto.</em></h1>
     <p class="lead reveal d1">Point your camera at anything for sale. See what it costs in SOL, USDC or SKR, whether your wallet covers it, and pay, save or split it on the spot.</p>
     <div class="ctas two reveal d2">
-      <a class="pill lg" data-link="apk" href="#"><span class="t">Get the app</span><span class="a"><svg width="22" height="22"><use href="#arrow" /></svg></span></a>
+      <a class="pill solid" data-link="apk" href="#">Get the app</a>
       <a class="pill line" data-link="github" href="#"><svg width="20" height="20"><use href="#gh" /></svg>GitHub</a>
     </div>
     <a class="demolink reveal d2" href="#demo"><span><svg width="11" height="11"><use href="#play" /></svg></span>Watch the 3-minute demo</a>
@@ -558,7 +556,7 @@ footer a { color: var(--ink2); }
   <div class="wrap">
     <h2 class="reveal">Is it worth it?<br /><em class="s">Now you'll know.</em></h2>
     <div class="ctas reveal d1">
-      <a class="pill lg" data-link="apk" href="#"><span class="t">Download the APK</span><span class="a"><svg width="22" height="22"><use href="#arrow" /></svg></span></a>
+      <a class="pill solid" data-link="apk" href="#">Download the APK</a>
       <a class="pill line" data-link="github" href="#"><svg width="20" height="20"><use href="#gh" /></svg>View on GitHub</a>
     </div>
   </div>
