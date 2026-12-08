@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Linking, Text, View } from 'react-native'
 import { walletErrorMessage, useSession } from '@/lib/session'
 import { Button, Loading, Mono, Notice, Screen, T } from '@/ui/kit'
+import { LogoMark } from '@/ui/logo'
 import { c, f } from '@/ui/theme'
 
 export default function ConnectScreen() {
@@ -24,9 +25,12 @@ export default function ConnectScreen() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ fontFamily: f.bold, fontSize: 22, letterSpacing: -0.9, color: c.ink }}>
-          worth it<Text style={{ color: c.orange }}>.</Text>
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <LogoMark size={36} />
+          <Text style={{ fontFamily: f.bold, fontSize: 22, letterSpacing: -0.9, color: c.ink }}>
+            worth it<Text style={{ color: c.orange }}>.</Text>
+          </Text>
+        </View>
         <View style={{ borderWidth: 1, borderColor: c.border, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 }}>
           <Mono size={11} color={c.muted}>
             MAINNET

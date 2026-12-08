@@ -1,6 +1,21 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { api, auth, fmt } from './api'
 
+function LogoMark({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Worth It">
+      <rect width="100" height="100" rx="24" fill="#FF5B1F" />
+      <g transform="translate(50 50) scale(0.8) translate(-50 -50)">
+        <g transform="translate(3.5 0) rotate(-18 50 50)">
+          <path d="M8 50 L31 25 H60 A25 25 0 0 1 60 75 H31 Z" fill="#121212" />
+          <circle cx="29" cy="50" r="5.5" fill="#FF5B1F" />
+          <circle cx="60" cy="50" r="12.5" fill="none" stroke="#FF5B1F" strokeWidth="4.5" />
+        </g>
+      </g>
+    </svg>
+  )
+}
+
 type Page = 'overview' | 'tokens' | 'payments' | 'users'
 const PAGES: { id: Page; label: string }[] = [
   { id: 'overview', label: 'Overview' },
@@ -45,6 +60,7 @@ export function App() {
     <div className="shell">
       <aside className="side">
         <div className="brand">
+          <LogoMark />
           worth it<span className="dot">.</span> <span className="sub">admin</span>
           <span className="chip">MAINNET</span>
         </div>
@@ -95,6 +111,7 @@ function Login({ onDone }: { onDone: (t: string) => void }) {
     <div className="login">
       <form onSubmit={submit} className="card loginCard">
         <div className="brand">
+          <LogoMark />
           worth it<span className="dot">.</span> <span className="sub">admin</span>
         </div>
         <label htmlFor="pw">Admin password</label>
