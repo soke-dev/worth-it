@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { APP_IDENTITY } from '@/lib/config'
 import { SessionProvider } from '@/lib/session'
 import { c } from '@/ui/theme'
+import { UpdatePrompt } from '@/ui/update-prompt'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
 
@@ -37,6 +38,7 @@ export default function RootLayout() {
             <SessionProvider>
               <StatusBar style="dark" />
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper }, animation: 'slide_from_right' }} />
+              <UpdatePrompt />
             </SessionProvider>
           </MobileWalletProvider>
         </QueryClientProvider>
