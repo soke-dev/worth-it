@@ -3,232 +3,348 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Worth It: every price tag, in your crypto</title>
-<meta name="description" content="Point your camera at any price tag and see what it costs in your Solana tokens. Pay, save or split it on the spot. Built for Seeker, powered by CoinGecko." />
-<meta property="og:title" content="Worth It: every price tag, in your crypto" />
-<meta property="og:description" content="Scan a price tag. See it in SOL, USDC or SKR. Pay, save or split it on the spot." />
+<title>Worth It: what's it worth in your crypto?</title>
+<meta name="description" content="Point your camera at any price tag and see what it costs in SOL, USDC or SKR. Pay, save or split it on the spot. Gasless, built for Seeker, powered by CoinGecko." />
+<meta property="og:title" content="Worth It: what's it worth in your crypto?" />
+<meta property="og:description" content="Scan a price tag. See it in SOL, USDC or SKR. Pay, save or split it on the spot. Gasless." />
 <meta property="og:image" content="https://api-production-7c68dee0.up.railway.app/static/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#EFEDE6" />
 <link rel="icon" type="image/png" href="/static/icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
 :root {
-  --bg: #ffffff; --soft: #f5f4f0; --soft2: #efede6; --ink: #121212; --ink2: #3a3833; --muted: #6b6860;
-  --line: #e8e6df; --orange: #ff5b1f; --orange-ink: #b83a0b; --ok: #1f6b34; --okbg: #e3f4d9;
-  --serif: 'Instrument Serif', Georgia, serif; --mono: 'Geist Mono', ui-monospace, monospace;
-  --ease: cubic-bezier(.2, .8, .2, 1);
+  --paper: #efede6; --paper2: #e6e3da; --white: #fff; --ink: #121212; --ink2: #3a3833; --muted: #6b6860;
+  --line: #dcd9cf; --line2: #ece9e1; --orange: #ff5b1f; --orange-ink: #b83a0b; --ok: #1f6b34; --okbg: #ddf0d3;
+  --mono: 'Geist Mono', ui-monospace, monospace; --ease: cubic-bezier(.2, .8, .2, 1);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 a { color: inherit; }
 img { display: block; max-width: 100%; }
-.wrap { width: min(1240px, 100% - 40px); margin: 0 auto; }
-em.s { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+.wrap { width: min(1220px, 100% - 40px); margin: 0 auto; }
+.mono { font-family: var(--mono); }
+.k { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.hl { position: relative; white-space: nowrap; z-index: 0; }
+.hl::before { content: ''; position: absolute; z-index: -1; left: -.08em; right: -.1em; top: .14em; bottom: .02em; background: var(--orange); transform: rotate(-1.6deg) scaleX(0); transform-origin: left; transition: transform .9s var(--ease) .35s; border-radius: 4px; }
+.in .hl::before, .hl.in::before { transform: rotate(-1.6deg) scaleX(1); }
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
 .reveal.in { opacity: 1; transform: none; }
 .d1 { transition-delay: .1s; } .d2 { transition-delay: .2s; } .d3 { transition-delay: .3s; }
 
-nav.top { position: sticky; top: 0; z-index: 30; background: rgba(255, 255, 255, .86); backdrop-filter: blur(14px); }
-nav.top .wrap { display: flex; align-items: center; height: 76px; gap: 30px; }
+/* Buttons: squared like the app */
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 22px; border-radius: 12px; font-weight: 600; font-size: 16px; text-decoration: none; transition: transform .2s var(--ease), box-shadow .2s; border: 0; cursor: pointer; }
+.btn:hover { transform: translate(-2px, -2px); }
+.btn:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+.btn.ink { background: var(--ink); color: #fff; box-shadow: 4px 4px 0 var(--orange); }
+.btn.ink:hover { box-shadow: 6px 6px 0 var(--orange); }
+.btn.out { border: 1.5px solid var(--ink); color: var(--ink); background: transparent; }
+.btn.sm { height: 42px; padding: 0 16px; font-size: 14px; border-radius: 10px; }
+
+/* Nav */
+nav.top { position: sticky; top: 0; z-index: 30; background: rgba(239, 237, 230, .88); backdrop-filter: blur(12px); border-bottom: 1px dashed transparent; transition: border-color .3s; }
+nav.top.scrolled { border-bottom-color: #c9c5b9; }
+nav.top .wrap { display: flex; align-items: center; height: 70px; gap: 30px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 21px; letter-spacing: -.045em; }
 .brand .dot { color: var(--orange); }
-nav.top .links { margin-left: auto; display: flex; gap: 28px; font-size: 15px; }
+nav.top .links { margin-left: auto; display: flex; gap: 26px; font: 500 13px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
 nav.top .links a { text-decoration: none; color: var(--ink2); }
-nav.top .links a:hover { color: var(--ink); }
+nav.top .links a:hover { color: var(--orange-ink); }
 
-.pill { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; transition: transform .25s var(--ease); }
-.pill:hover { transform: translateY(-2px); }
-.pill:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; border-radius: 999px; }
-.pill.sm { height: 44px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; }
-.pill.lg { padding: 5px; border-radius: 999px; border: 1.5px solid var(--ink); }
-.pill.lg span.t { height: 54px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: #fff; display: inline-flex; align-items: center; font-size: 18px; }
-.pill.lg span.a { width: 54px; height: 54px; border-radius: 50%; background: var(--orange); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; margin-left: -8px; transition: transform .35s var(--ease); }
-.pill.lg:hover span.a { transform: rotate(45deg); }
-.pill.line { height: 66px; padding: 0 26px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 17px; }
+/* Hero */
+.hero { padding: 54px 0 70px; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+.hero h1 { font-size: clamp(48px, 6.4vw, 96px); line-height: .94; letter-spacing: -.06em; font-weight: 800; margin: 18px 0 24px; }
+.hero p.lead { font-size: 19px; line-height: 1.5; color: var(--ink2); margin: 0 0 30px; max-width: 30em; }
+.ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+.paywith { display: flex; align-items: center; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
+.logos { display: flex; }
+.logos span { width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--paper); margin-left: -9px; overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center; }
+.logos span:first-child { margin-left: 0; }
+.logos span img { width: 100%; height: 100%; object-fit: cover; }
+.logos span.sol img { width: 64%; height: 64%; object-fit: contain; }
+.logos span.fiat { background: var(--white); font: 700 16px Geist, sans-serif; color: var(--ink); }
+.paywith .gl { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px dashed #b9b3a6; font: 500 12px var(--mono); letter-spacing: .04em; color: var(--ink2); }
+.paywith .gl i { width: 8px; height: 8px; border-radius: 4px; background: var(--ok); }
 
-.hero { text-align: center; padding: 70px 0 0; }
-.hero h1 { font-size: clamp(44px, 6.6vw, 92px); line-height: 1; letter-spacing: -.05em; font-weight: 600; margin: 0 auto 22px; max-width: 14ch; }
-.hero h1 em.s { font-size: 1.08em; }
-.hero p.lead { max-width: 560px; margin: 0 auto 34px; font-size: 18px; line-height: 1.5; color: var(--muted); }
-.hero .ctas { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; align-items: center; }
-.photo { position: relative; margin: 56px auto 0; border-radius: 32px; overflow: hidden; height: min(74vh, 720px); min-height: 460px; background: #8c8b62; }
-.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transform: scale(1.06); transition: transform 1.6s var(--ease); }
-.photo.in img { transform: scale(1); }
-.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .28)); pointer-events: none; }
-.glass { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 6px; opacity: 0; transform: translateY(14px) scale(.96); transition: opacity .8s var(--ease), transform .8s var(--ease); }
-.photo.in .glass { opacity: 1; transform: none; }
-.glass small { color: #fff; font-size: 14px; font-weight: 500; text-shadow: 0 1px 8px rgba(0, 0, 0, .3); padding-left: 6px; text-align: left; }
-.glass .chip { display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border-radius: 999px; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .45); backdrop-filter: blur(14px) saturate(1.3); color: #fff; font-weight: 600; font-size: 19px; white-space: nowrap; animation: bob 6s ease-in-out infinite; }
-.glass .chip i { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 16px; color: var(--ink); flex: none; }
-.g1 { left: 9%; top: 52%; transition-delay: .4s !important; }
-.g2 { right: 10%; top: 20%; transition-delay: .9s !important; }
-.g2 .chip { animation-delay: -2s; }
-.g3 { right: 7%; bottom: 12%; transition-delay: 1.4s !important; }
-.g3 .chip { animation-delay: -4s; }
-@keyframes bob { 50% { transform: translateY(-8px); } }
+/* Photo cut as a price tag */
 
-.statement { padding: 70px 0 30px; }
-.statement p { font-size: clamp(26px, 3.3vw, 44px); line-height: 1.22; letter-spacing: -.03em; font-weight: 500; margin: 0; max-width: 1120px; }
-.statement p span { color: #c9c6bd; transition: color .25s linear; }
-.statement p span.lit { color: var(--ink); }
-.works { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 36px; color: var(--muted); font-size: 16px; }
-.stack { display: flex; }
-.stack span { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; margin-left: -10px; display: flex; align-items: center; justify-content: center; font: 600 13px var(--mono); box-shadow: 0 2px 6px rgba(0, 0, 0, .08); }
-.stack span:first-child { margin-left: 0; }
+/* Receipt tape */
+.tape { position: relative; background: var(--white); padding: 18px 0; overflow: hidden; }
+.tape::before, .tape::after { content: ''; position: absolute; left: 0; right: 0; height: 10px; background: radial-gradient(circle at 6px 10px, var(--paper) 5.5px, transparent 6px) 0 0 / 12px 10px repeat-x; }
+.tape::before { top: 0; } .tape::after { bottom: 0; transform: rotate(180deg); }
+.tape .track { display: flex; width: max-content; animation: marquee 50s linear infinite; }
+.tape:hover .track { animation-play-state: paused; }
+.tape .item { display: flex; align-items: center; gap: 12px; padding: 10px 26px; font: 500 15px var(--mono); white-space: nowrap; border-right: 1px dashed #c9c5b9; }
+.tape .item b { font-family: Geist, sans-serif; font-weight: 600; }
+.tape .item img { width: 22px; height: 22px; border-radius: 50%; background: #000; }
+.tape .item .eq { color: var(--orange-ink); }
+@keyframes marquee { to { transform: translateX(-50%); } }
 
-.obj { padding: 120px 0 60px; text-align: center; overflow: hidden; }
-.obj h2, .split h2, .final h2 { font-size: clamp(38px, 5vw, 66px); line-height: 1.02; letter-spacing: -.045em; font-weight: 600; margin: 0 0 16px; }
-.obj p.sub, .split p.sub { font-size: 18px; color: var(--muted); line-height: 1.5; margin: 0 auto; max-width: 560px; }
-.scene { position: relative; height: 460px; margin-top: 40px; perspective: 1200px; }
+section { padding: 120px 0; }
+.sh { margin-bottom: 50px; max-width: 780px; }
+.sh h2 { font-size: clamp(36px, 4.8vw, 64px); line-height: 1; letter-spacing: -.05em; font-weight: 800; margin: 14px 0 16px; }
+.sh p { font-size: 18px; line-height: 1.55; color: var(--ink2); margin: 0; }
 
+/* Object scene with real token coins */
+.objs { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 40px; align-items: center; }
+.scene { position: relative; height: 480px; perspective: 1200px; }
 .tag3d { position: absolute; left: 50%; top: 50%; width: 330px; height: 170px; margin: -85px 0 0 -165px; transform-style: preserve-3d; animation: tagspin 9s ease-in-out infinite; }
-.tag3d .face { position: absolute; inset: 0; background: linear-gradient(160deg, #fffdf8 0%, #f1ece2 100%); clip-path: polygon(16% 0, 100% 0, 100% 100%, 16% 100%, 0 50%); border-radius: 10px; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .05); }
+.tag3d .face { position: absolute; inset: 0; background: linear-gradient(160deg, #fffdf8 0%, #f1ece2 100%); clip-path: polygon(16% 0, 100% 0, 100% 100%, 16% 100%, 0 50%); }
 .tag3d .face::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: var(--orange); }
-.tag3d .hole { position: absolute; left: 34px; top: 74px; width: 22px; height: 22px; border-radius: 50%; background: #e9e5dc; box-shadow: inset 0 3px 5px rgba(0, 0, 0, .25); }
-.tag3d .txt { position: absolute; left: 82px; top: 38px; text-align: left; }
+.tag3d .hole { position: absolute; left: 34px; top: 74px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper2); box-shadow: inset 0 3px 5px rgba(0, 0, 0, .25); }
+.tag3d .txt { position: absolute; left: 82px; top: 38px; }
 .tag3d .txt small { display: block; font-size: 14px; color: var(--muted); }
 .tag3d .txt b { display: block; font: 600 46px var(--mono); letter-spacing: -.05em; margin-top: 4px; }
-.tag3d .string { position: absolute; left: -150px; top: 82px; width: 200px; height: 2px; background: linear-gradient(90deg, transparent, #b9b3a6); transform: rotate(-12deg); transform-origin: right; }
-.tagshadow { position: absolute; left: 50%; top: 50%; width: 300px; height: 40px; margin: 120px 0 0 -150px; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .18), transparent 70%); animation: shadow 9s ease-in-out infinite; }
-@keyframes tagspin { 0%, 100% { transform: rotateX(14deg) rotateY(-24deg) rotateZ(-6deg) translateY(0); } 50% { transform: rotateX(8deg) rotateY(18deg) rotateZ(4deg) translateY(-14px); } }
+.tagshadow { position: absolute; left: 50%; top: 50%; width: 300px; height: 40px; margin: 120px 0 0 -150px; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .16), transparent 70%); animation: shadow 9s ease-in-out infinite; }
+@keyframes tagspin { 0%, 100% { transform: rotateX(14deg) rotateY(-24deg) rotateZ(-6deg); } 50% { transform: rotateX(8deg) rotateY(18deg) rotateZ(4deg) translateY(-14px); } }
 @keyframes shadow { 50% { transform: scale(.85); opacity: .7; } }
-
-.coin { position: absolute; width: 120px; height: 120px; border-radius: 50%; transform-style: preserve-3d; animation: coinspin 7s linear infinite, coinbob 5s ease-in-out infinite; }
-.coin .f { position: absolute; inset: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; backface-visibility: hidden; }
-.coin .f::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .45); }
+.coin { position: absolute; width: 110px; height: 110px; transform-style: preserve-3d; animation: coinspin 7s linear infinite, coinbob 5s ease-in-out infinite; }
+.coin .f { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; backface-visibility: hidden; background: #000; display: flex; align-items: center; justify-content: center; box-shadow: inset -6px -8px 14px rgba(0, 0, 0, .35), inset 5px 6px 10px rgba(255, 255, 255, .25), 0 0 0 4px #d8d3c7; }
+.coin .f img { width: 100%; height: 100%; object-fit: cover; }
+.coin.sol .f img { width: 60%; height: 60%; object-fit: contain; }
+.coin.naira .f { background: radial-gradient(circle at 32% 28%, #fff6d6, #e4c56d 60%, #a9852b); color: #4a3608; font: 700 44px Geist, sans-serif; box-shadow: inset -8px -10px 18px rgba(80, 50, 0, .4), inset 6px 8px 14px rgba(255, 255, 255, .6), 0 0 0 4px #c9a24a; }
 .coin .b { transform: rotateY(180deg); }
-.coin.sol .f { background: radial-gradient(circle at 32% 28%, #5d5d5d, #121212 62%); color: #fff; font-size: 26px; letter-spacing: -.04em; box-shadow: inset -8px -10px 18px rgba(0, 0, 0, .6), inset 6px 8px 14px rgba(255, 255, 255, .18); }
-.coin.usdc .f { background: radial-gradient(circle at 32% 28%, #ffffff, #dcd8cf 64%); color: var(--ink); font-size: 22px; box-shadow: inset -8px -10px 18px rgba(0, 0, 0, .12), inset 6px 8px 14px #fff; }
-.coin.skr .f { background: radial-gradient(circle at 32% 28%, #ffa27f, #ff5b1f 58%, #c84212); color: var(--ink); font-size: 24px; box-shadow: inset -8px -10px 18px rgba(120, 30, 0, .45), inset 6px 8px 14px rgba(255, 255, 255, .35); }
-.coin.naira .f { background: radial-gradient(circle at 32% 28%, #fff6d6, #e4c56d 60%, #a9852b); color: #4a3608; font-size: 44px; box-shadow: inset -8px -10px 18px rgba(80, 50, 0, .4), inset 6px 8px 14px rgba(255, 255, 255, .6); }
-.c1 { left: 12%; top: 12%; animation-duration: 8s, 6s; }
-.c2 { right: 13%; top: 8%; width: 96px; height: 96px; animation-delay: -2s, -1s; }
-.c3 { left: 20%; bottom: 6%; width: 86px; height: 86px; animation-delay: -4s, -3s; }
-.c4 { right: 18%; bottom: 10%; animation-delay: -1s, -2s; }
-@keyframes coinspin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+.c1 { left: 6%; top: 8%; } .c2 { right: 8%; top: 4%; width: 94px; height: 94px; animation-delay: -2s, -1s; }
+.c3 { left: 14%; bottom: 4%; width: 86px; height: 86px; animation-delay: -4s, -3s; } .c4 { right: 12%; bottom: 8%; animation-delay: -1s, -2s; }
+@keyframes coinspin { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
 @keyframes coinbob { 50% { margin-top: -16px; } }
+.facts3 { display: flex; flex-direction: column; border-top: 1px dashed #b9b3a6; margin-top: 30px; }
+.facts3 div { display: grid; grid-template-columns: 56px 1fr; gap: 10px; padding: 16px 0; border-bottom: 1px dashed #b9b3a6; font-size: 16px; line-height: 1.45; color: var(--ink2); }
+.facts3 div span:first-child { font: 600 13px var(--mono); color: var(--orange-ink); padding-top: 2px; }
+.facts3 b { color: var(--ink); }
 
-.calc { margin: 40px auto 0; border-radius: 32px; background: #121212; color: #fff; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); overflow: hidden; min-height: 620px; }
-.calc .left { position: relative; padding: 48px; display: flex; flex-direction: column; justify-content: flex-end; background: radial-gradient(120% 90% at 30% 20%, #2b2a27 0%, #121212 60%); }
-.calc .left .scene2 { position: absolute; inset: 0 0 160px; perspective: 1000px; }
-.calc .left h2 { font-size: clamp(38px, 4.6vw, 62px); letter-spacing: -.045em; line-height: 1; margin: 0 0 14px; font-weight: 600; position: relative; }
-.calc .left p { color: #b5b1a6; font-size: 17px; line-height: 1.5; margin: 0; max-width: 420px; position: relative; }
-.calc .right { padding: 18px; }
-.card { background: #fff; color: var(--ink); border-radius: 22px; padding: 26px; height: 100%; display: flex; flex-direction: column; gap: 18px; }
-.rate { align-self: flex-end; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--soft); font: 500 13px var(--mono); }
-.field label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
-.field .row { display: flex; align-items: center; gap: 12px; }
-.sel { height: 46px; padding: 0 34px 0 14px; border-radius: 999px; background-color: var(--soft); border: 0; font: 600 15px Geist, sans-serif; color: var(--ink); cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23121212' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
-.field input { flex: 1; min-width: 0; border: 0; outline: none; text-align: right; font: 600 clamp(32px, 3.4vw, 44px) var(--mono); letter-spacing: -.04em; color: var(--ink); background: transparent; }
-.field input:focus { box-shadow: 0 2px 0 var(--orange); }
-.out { flex: 1; text-align: right; font: 600 clamp(32px, 3.4vw, 44px) var(--mono); letter-spacing: -.04em; color: var(--ok); }
-.note { padding: 12px 14px; border-radius: 12px; background: var(--okbg); color: #17452a; font-size: 14px; display: flex; gap: 10px; align-items: center; }
-.note.warn { background: #fdecd3; color: #7a4300; }
-.facts { border-top: 1px solid var(--line); padding-top: 4px; display: flex; flex-direction: column; }
-.facts div { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
-.facts .ic { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; flex: none; }
-.facts small { display: block; color: var(--muted); font-size: 13px; }
-.facts b { font-size: 15px; }
-.facts .v { margin-left: auto; font: 500 14px var(--mono); }
-.go { margin-top: auto; height: 56px; border-radius: 999px; background: var(--orange); color: var(--ink); font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 3px 0 var(--ink); transition: transform .2s var(--ease), box-shadow .2s; }
-.go:hover { transform: translateY(1px); box-shadow: 0 2px 0 var(--ink); }
-.fine { text-align: center; font-size: 12px; color: var(--muted); }
-.fine a { color: var(--orange-ink); }
+/* Live receipt converter */
+.conv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 60px; align-items: center; }
+.slip { position: relative; background: var(--white); padding: 30px 30px 34px; font-family: var(--mono); box-shadow: 0 30px 60px -30px rgba(18, 18, 18, .4); transform: rotate(1.2deg); }
+.slip::before, .slip::after { content: ''; position: absolute; left: 0; right: 0; height: 12px; background: radial-gradient(circle at 7px 12px, var(--paper) 6.5px, transparent 7px) 0 0 / 14px 12px repeat-x; }
+.slip::before { top: -1px; } .slip::after { bottom: -1px; transform: rotate(180deg); }
+.slip .head { text-align: center; padding-bottom: 14px; border-bottom: 1px dashed #c9c5b9; }
+.slip .head b { font: 700 18px Geist, sans-serif; letter-spacing: -.02em; display: block; }
+.slip .head small { font-size: 11px; color: var(--muted); }
+.slip .line { padding: 16px 0; border-bottom: 1px dashed #c9c5b9; }
+.slip label { display: block; font-size: 11px; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
+.slip .in-row { display: flex; align-items: center; gap: 10px; }
+.slip select { height: 44px; padding: 0 30px 0 12px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23121212' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center; appearance: none; font: 600 14px var(--mono); color: var(--ink); cursor: pointer; }
+.slip input { flex: 1; min-width: 0; height: 52px; border: 0; border-bottom: 2px solid var(--ink); outline: none; text-align: right; font: 600 34px var(--mono); letter-spacing: -.04em; color: var(--ink); background: transparent; }
+.slip input:focus { border-bottom-color: var(--orange); }
+.toks { display: flex; gap: 8px; }
+.toks button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 8px; border: 1px solid var(--line); background: var(--white); font: 600 14px var(--mono); color: var(--ink); cursor: pointer; transition: all .2s; }
+.toks button img { width: 22px; height: 22px; border-radius: 50%; background: #000; }
+.toks button[aria-pressed="true"] { border: 2px solid var(--ink); background: var(--paper); }
+.total { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0 6px; }
+.total span { font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+.total b { font: 600 clamp(34px, 4vw, 46px) var(--mono); letter-spacing: -.05em; }
+.rowx { display: flex; justify-content: space-between; padding: 7px 0; font-size: 14px; }
+.rowx .ok { color: var(--ok); font-weight: 600; }
+.rowx .warn { color: #8a4b00; font-weight: 600; }
+.barcode { height: 44px; margin-top: 18px; background: repeating-linear-gradient(90deg, #121212 0 2px, transparent 2px 4px, #121212 4px 5px, transparent 5px 7px, #121212 7px 10px, transparent 10px 11px, #121212 11px 12px, transparent 12px 15px); }
+.slip .foot { text-align: center; font-size: 11px; color: var(--muted); margin-top: 10px; }
+.slip .foot a { color: var(--orange-ink); }
 
-.split { padding: 130px 0 40px; }
-.split .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 60px; align-items: center; }
-.split .copy p.sub { margin: 0 0 26px; }
-.split ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
-.split li { display: flex; gap: 14px; align-items: flex-start; font-size: 17px; line-height: 1.45; color: var(--ink2); }
-.split li b { color: var(--ink); }
-.split li i { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--orange); display: flex; align-items: center; justify-content: center; font: 600 12px var(--mono); flex: none; margin-top: 1px; }
-.frame { position: relative; border-radius: 30px; overflow: hidden; aspect-ratio: 4 / 5; background: #6f8f86; }
-.frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
-.qrphone { position: absolute; right: 22px; bottom: 22px; width: 210px; border-radius: 22px; background: #fff; padding: 14px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5); display: flex; flex-direction: column; gap: 10px; animation: bob 6s ease-in-out infinite; }
-.qrphone .top { display: flex; align-items: center; gap: 10px; }
-.qrphone .top i { width: 36px; height: 36px; border-radius: 10px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 13px Geist, sans-serif; font-style: normal; }
-.qrphone small { color: var(--muted); font-size: 12px; }
-.qrphone .big { font: 600 26px var(--mono); letter-spacing: -.04em; }
-.qrphone .paid { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px; background: var(--okbg); color: #17452a; font-size: 13px; font-weight: 600; }
+/* Feature rows */
+.feat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 60px; align-items: center; }
+.feat + .feat { margin-top: 130px; }
+.feat ol { list-style: none; padding: 0; margin: 28px 0 0; border-top: 1px dashed #b9b3a6; }
+.feat li { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 16px 0; border-bottom: 1px dashed #b9b3a6; font-size: 16px; line-height: 1.5; color: var(--ink2); }
+.feat li span:first-child { font: 600 13px var(--mono); color: var(--orange-ink); padding-top: 3px; }
+.feat li b { color: var(--ink); }
+.frame { position: relative; }
+.frame .pic { border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 5; background: #6f8f86; border: 10px solid var(--white); box-shadow: 0 30px 60px -30px rgba(18, 18, 18, .5); transform: rotate(-2deg); }
+.frame .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.frame .cap { position: absolute; left: 22px; bottom: -18px; background: var(--white); padding: 8px 12px; font: 500 12px var(--mono); transform: rotate(-3deg); box-shadow: 0 6px 14px rgba(0, 0, 0, .1); }
+.paycard { position: absolute; right: -16px; top: 40px; width: 220px; background: var(--white); padding: 16px; border-radius: 14px; box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .5); display: flex; flex-direction: column; gap: 8px; transform: rotate(3deg); animation: bob 6s ease-in-out infinite; }
+@keyframes bob { 50% { translate: 0 -8px; } }
+.paycard .top { display: flex; align-items: center; gap: 10px; }
+.paycard .top i { width: 36px; height: 36px; border-radius: 9px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 13px Geist, sans-serif; font-style: normal; }
+.paycard small { color: var(--muted); font-size: 12px; }
+.paycard .big { font: 600 26px var(--mono); letter-spacing: -.04em; }
+.paycard .g { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 8px; background: var(--okbg); color: #17452a; font-size: 12px; font-weight: 600; }
 
-.goalcard { border-radius: 30px; background: var(--soft); padding: 34px; display: flex; flex-direction: column; gap: 18px; position: relative; overflow: hidden; min-height: 520px; justify-content: center; }
-.notif { background: #fff; border-radius: 22px; padding: 16px 18px; box-shadow: 0 20px 40px -24px rgba(0, 0, 0, .35); display: flex; flex-direction: column; gap: 8px; transform: translateY(-20px); opacity: 0; transition: all .9s var(--ease) .6s; }
+.goalcard { border-radius: 18px; background: var(--paper2); padding: 34px; display: flex; flex-direction: column; gap: 16px; min-height: 500px; justify-content: center; border: 1px solid var(--line); }
+.notif { background: var(--white); border-radius: 18px; padding: 16px 18px; box-shadow: 0 20px 40px -24px rgba(0, 0, 0, .35); display: flex; flex-direction: column; gap: 6px; transform: translateY(-20px); opacity: 0; transition: all .9s var(--ease) .6s; }
 .goalcard.in .notif { transform: none; opacity: 1; }
 .notif .h { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
 .notif .h b { color: var(--ink); }
 .notif .t { font-weight: 600; font-size: 16px; }
-.notif .acts { display: flex; gap: 8px; margin-top: 4px; }
-.notif .acts span { flex: 1; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; border: 1px solid var(--line); }
+.notif .acts { display: flex; gap: 8px; margin-top: 6px; }
+.notif .acts span { flex: 1; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; border: 1px solid var(--line); }
 .notif .acts span:first-child { background: var(--ink); color: #fff; border-color: var(--ink); }
-.goal { background: #fff; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.goal { background: var(--white); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 .goal .top { display: flex; justify-content: space-between; align-items: baseline; }
-.goal .top b { font-size: 18px; }
-.goal .top span { font: 600 30px var(--mono); letter-spacing: -.05em; }
+.goal .top span { font: 600 28px var(--mono); letter-spacing: -.05em; }
 .ticks { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; }
-.ticks i { height: 26px; border-radius: 3px; background: var(--line); transition: background .3s; }
+.ticks i { height: 24px; border-radius: 2px; background: var(--line2); transition: background .3s; }
 .ticks i.on { background: var(--orange); }
 .goal small { font: 500 12px var(--mono); color: var(--muted); display: flex; justify-content: space-between; }
 
-.tech { padding: 120px 0 40px; }
-.tech .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; flex-wrap: wrap; margin-bottom: 40px; }
-.tech h2 { font-size: clamp(36px, 4.4vw, 58px); letter-spacing: -.045em; line-height: 1.02; margin: 0; font-weight: 600; max-width: 13ch; }
-.tech .head p { max-width: 460px; color: var(--muted); font-size: 17px; line-height: 1.5; margin: 0; }
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.tile { border-radius: 24px; background: var(--soft); padding: 26px; min-height: 250px; display: flex; flex-direction: column; gap: 12px; transition: transform .35s var(--ease), background .3s; }
-.tile:hover { transform: translateY(-4px); background: var(--soft2); }
-.tile .k { font: 500 12px var(--mono); letter-spacing: .06em; color: var(--muted); }
-.tile b { font-size: 21px; letter-spacing: -.025em; }
+/* Shelf-label tiles */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.tile { position: relative; background: var(--white); padding: 30px 22px 22px; display: flex; flex-direction: column; gap: 10px; min-height: 260px; box-shadow: 0 1px 0 var(--line); transition: transform .3s var(--ease); }
+.tile:hover { transform: translateY(-4px) rotate(-.6deg); }
+.tile::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--orange); }
+.tile b { font-size: 20px; letter-spacing: -.025em; }
 .tile p { margin: 0; color: var(--ink2); line-height: 1.5; font-size: 15px; }
-.tile code { margin-top: auto; font: 500 12px var(--mono); color: var(--orange-ink); word-break: break-all; }
-.tile.dark { background: var(--ink); color: #fff; }
-.tile.dark p { color: #cfcbc0; }
-.tile.dark .k { color: #9f9b91; }
-.tile.dark code { color: #ffb08f; }
+.tile code { margin-top: auto; padding-top: 12px; border-top: 1px dashed #c9c5b9; font: 500 12px var(--mono); color: var(--orange-ink); word-break: break-all; }
 
-.video { margin-top: 30px; aspect-ratio: 16 / 9; border-radius: 32px; overflow: hidden; background: #121212; position: relative; }
-.video iframe { width: 100%; height: 100%; border: 0; }
-.video .soon { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #fff; text-align: center; background: radial-gradient(80% 80% at 50% 40%, #2b2a27, #121212); }
-.video .play { width: 92px; height: 92px; border-radius: 50%; background: var(--orange); display: flex; align-items: center; justify-content: center; animation: breathe 2.4s ease-in-out infinite; }
+.video { aspect-ratio: 16 / 9; background: var(--ink); position: relative; border: 10px solid var(--white); box-shadow: 0 30px 60px -30px rgba(18, 18, 18, .5); }
+.video iframe { width: 100%; height: 100%; border: 0; display: block; }
+.video .soon { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #fff; text-align: center; }
+.video .play { width: 88px; height: 88px; border-radius: 50%; background: var(--orange); display: flex; align-items: center; justify-content: center; animation: breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scale(1.07); } }
 
-.final { padding: 130px 0 100px; text-align: center; }
-.final h2 { font-size: clamp(44px, 7vw, 104px); }
-.final .ctas { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 34px; }
+.final { background: var(--ink); color: #fff; }
+.final .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 50px; align-items: center; }
+.final h2 { font-size: clamp(44px, 6.4vw, 96px); line-height: .94; letter-spacing: -.06em; font-weight: 800; margin: 0 0 30px; }
+.final .hl::before { background: var(--orange); }
+.final .btn.out { border-color: #fff; color: #fff; }
+.qrbox { background: var(--white); color: var(--ink); padding: 18px; text-align: center; transform: rotate(3deg); }
+.qrbox img { width: 180px; height: 180px; }
+.qrbox span { display: block; font: 500 12px var(--mono); margin-top: 10px; letter-spacing: .04em; }
 
-footer { border-top: 1px solid var(--line); padding: 30px 0 110px; font-size: 14px; color: var(--muted); }
+footer { padding: 28px 0 40px; font-size: 14px; color: var(--muted); }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
 footer .r { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
 footer a { color: var(--ink2); }
 
-.dl { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; align-items: center; gap: 14px; padding: 10px 18px 10px 10px; border-radius: 22px; background: var(--ink); color: #fff; text-decoration: none; box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .55); transform: translateY(140%); transition: transform .6s var(--ease); }
-.dl.show { transform: none; }
-.dl img { width: 76px; height: 76px; border-radius: 12px; background: #fff; padding: 6px; }
-.dl b { display: block; font-size: 16px; line-height: 1.2; }
-.dl small { color: #b5b1a6; font-size: 12px; }
+/* Spinning sticker badge */
+.badge { position: fixed; right: 22px; bottom: 22px; z-index: 40; width: 116px; height: 116px; border-radius: 50%; background: var(--orange); display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--ink); box-shadow: 0 16px 30px -14px rgba(184, 58, 11, .8); transform: scale(0) rotate(-30deg); transition: transform .6s var(--ease); }
+.badge.show { transform: scale(1) rotate(0); }
+.badge svg.ring { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); animation: spin 14s linear infinite; }
+.badge .arr { width: 42px; height: 42px; border-radius: 50%; background: var(--ink); color: var(--orange); display: flex; align-items: center; justify-content: center; transition: transform .3s var(--ease); }
+.badge:hover .arr { transform: translateY(3px); }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 980px) {
-  .calc, .split .grid { grid-template-columns: 1fr; }
-  .calc .left { min-height: 420px; }
+  .hero .wrap, .objs, .conv, .feat, .final .wrap { grid-template-columns: minmax(0, 1fr); }
   .tiles { grid-template-columns: 1fr 1fr; }
-  .g1 { left: 4%; } .g2 { right: 4%; } .g3 { right: 4%; }
+  .feat.rev .copy { order: -1; }
+  .qrbox { justify-self: start; }
 }
 @media (max-width: 640px) {
   nav.top .links { display: none; }
-  .glass .chip { font-size: 15px; } .glass .chip i { width: 30px; height: 30px; }
-  .g1 { top: auto; bottom: 26%; } .g2 { top: 8%; }
   .tiles { grid-template-columns: 1fr; }
-  .scene { height: 360px; } .tag3d { transform: scale(.8); }
-  .dl img { width: 56px; height: 56px; }
-  .calc .left, .goalcard { padding: 26px; }
+  .tile { min-height: 0; }
+  .scene { height: 380px; } .tag3d { transform: scale(.8); }
+  .paycard { right: 6px; width: 190px; }
+  .badge { width: 92px; height: 92px; }
+  section { padding: 84px 0; }
 }
+
+/* Hero phones: the app's own screens, drawn in HTML */
+.demolink { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; font: 500 13px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink2); text-decoration: none; }
+.demolink span { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--ink); display: flex; align-items: center; justify-content: center; }
+.demolink:hover { color: var(--orange-ink); }
+.phones { position: relative; height: 640px; }
+.ph { position: absolute; width: 272px; height: 566px; border-radius: 42px; background: #0d0d0c; padding: 9px; box-shadow: 0 40px 70px -30px rgba(18, 18, 18, .6), 0 0 0 1px #2a2925 inset; }
+.ph.back { left: 2%; top: 56px; transform: rotate(-8deg); animation: flb 8s ease-in-out infinite; }
+.ph.front { right: 2%; top: 0; transform: rotate(4deg); animation: flf 7s ease-in-out infinite; z-index: 2; }
+@keyframes flb { 50% { transform: rotate(-8deg) translateY(-10px); } }
+@keyframes flf { 50% { transform: rotate(4deg) translateY(-14px); } }
+.scr { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; }
+.cam { background: linear-gradient(180deg, #3b3833 0%, #2a2824 55%, #1a1916 100%); }
+.cam .shelf { position: absolute; bottom: 330px; border-radius: 3px; }
+.cam .a { left: 8px; width: 70px; height: 90px; background: #4a4640; }
+.cam .b { left: 84px; width: 96px; height: 118px; background: #2b2a27; border: 1px solid #45423c; }
+.cam .c { left: 186px; width: 70px; height: 76px; background: #57524a; }
+.cam .lip { position: absolute; left: 0; right: 0; bottom: 316px; height: 14px; background: #8c877d; }
+.cam .front { position: absolute; left: 0; right: 0; bottom: 230px; height: 86px; background: #77726a; }
+.ptag { position: absolute; left: 50px; bottom: 250px; width: 150px; padding: 9px 10px 8px; background: #fbfaf6; border-radius: 2px; transform: rotate(-2deg); border-top: 4px solid var(--orange); }
+.ptag small { display: block; font-size: 9px; color: var(--muted); }
+.ptag b { font: 600 19px var(--mono); letter-spacing: -.04em; }
+.pbox { position: absolute; left: 40px; bottom: 238px; width: 172px; height: 70px; border: 2px solid var(--orange); border-radius: 6px; animation: pbox 4s var(--ease) infinite; }
+.scanl { position: absolute; left: 20px; right: 20px; height: 2px; background: var(--orange); box-shadow: 0 0 14px 2px rgba(255, 91, 31, .5); animation: scanl 4s var(--ease) infinite; }
+.pread { position: absolute; left: 40px; bottom: 214px; padding: 4px 7px; border-radius: 5px; background: var(--orange); font: 600 10px var(--mono); animation: pbox 4s var(--ease) infinite; }
+@keyframes scanl { 0% { top: 60px; opacity: 0; } 10% { opacity: 1; } 45% { top: 300px; } 55%, 100% { top: 300px; opacity: 0; } }
+@keyframes pbox { 0%, 45% { opacity: 0; transform: scale(1.06); } 55%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.psheet { position: absolute; left: 0; right: 0; bottom: 0; height: 190px; background: var(--paper); border-radius: 20px 20px 0 0; padding: 10px 14px; display: flex; flex-direction: column; gap: 12px; }
+.psheet i { width: 30px; height: 4px; border-radius: 2px; background: #c9c5b9; align-self: center; }
+.mtabs { display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--paper2); }
+.mtabs span { flex: 1; text-align: center; padding: 7px 0; border-radius: 7px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.mtabs span.on { background: #fff; color: var(--ink); }
+.shut { width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--ink); padding: 4px; align-self: center; }
+.shut b { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--orange); }
+.res { background: var(--paper); padding: 16px 14px; display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+.rh { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.rh .chev { font-size: 22px; line-height: 1; }
+.rh b { display: block; font-size: 13px; }
+.rh small { font: 400 10px var(--mono); color: var(--muted); }
+.res .kk { font: 500 9px var(--mono); letter-spacing: .08em; color: var(--muted); }
+.res .amt { font: 600 40px var(--mono); letter-spacing: -.06em; line-height: 1; }
+.res .amt em { font: 700 17px Geist, sans-serif; font-style: normal; margin-left: 6px; letter-spacing: -.02em; }
+.res .mm { font: 400 10px var(--mono); color: var(--muted); }
+.cov { height: 8px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 4px; }
+.cov b { display: block; height: 100%; background: var(--ink); }
+.covt { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+.covt span:first-child { color: var(--ok); font-weight: 600; }
+.tl { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 4px; }
+.tl div { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line2); }
+.tl div:last-child { border-bottom: 0; }
+.tl div.on { background: #f6f4ee; }
+.tl img { width: 20px; height: 20px; border-radius: 50%; background: #000; }
+.tl img.solimg { padding: 3px; }
+.tl b { flex: 1; font-size: 12px; }
+.tl .g { color: var(--ok); font-size: 10px; font-weight: 600; }
+.tl .w { color: #8a4b00; font-size: 10px; font-weight: 600; }
+.tl .n { font: 500 11px var(--mono); width: 54px; text-align: right; }
+.spark { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px 6px; }
+.spark svg { width: 100%; height: 44px; display: block; }
+.spark small { display: flex; justify-content: space-between; font: 400 8px var(--mono); color: var(--muted); }
+.res .btns { display: flex; gap: 6px; margin-top: auto; }
+.res .btns span { flex: 1; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; border: 1.5px solid var(--ink); }
+.res .btns span:last-child { background: var(--ink); color: #fff; flex: 1.3; }
+.phones .sticker { position: absolute; left: 4%; bottom: 30px; z-index: 3; width: 112px; height: 112px; border-radius: 50%; background: var(--orange); display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-10deg); box-shadow: 0 16px 30px -14px rgba(184, 58, 11, .8); animation: wob 6s ease-in-out infinite; }
+.phones .sticker small { font: 500 9px var(--mono); letter-spacing: .08em; }
+.phones .sticker b { font: 800 18px Geist, sans-serif; letter-spacing: -.02em; }
+@keyframes wob { 50% { transform: rotate(-4deg) scale(1.04); } }
+
+/* Vector illustrations in lists */
+.ill { width: 48px; height: 48px; flex: none; }
+.facts3 div, .feat li { grid-template-columns: 60px 1fr !important; align-items: center; }
+.paycard .top .shop { width: 40px; height: 40px; flex: none; }
+
+@media (max-width: 980px) {
+  .phones { height: 600px; max-width: 560px; margin: 0 auto; width: 100%; }
+}
+@media (max-width: 640px) {
+  .navcta { margin-left: auto; }
+  .hl { white-space: normal; background: var(--orange); padding: 0 .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; border-radius: 4px; }
+  .hl::before { display: none; }
+  .sh h2 { font-size: 38px; }
+  .hero { padding-top: 34px; }
+  .hero h1 { font-size: 48px; }
+  .hero p.lead { font-size: 17px; }
+  .ctas.two { flex-wrap: nowrap; }
+  .ctas.two .btn { flex: 1 1 0; justify-content: center; padding: 0 12px; min-width: 0; }
+  .phones { height: 470px; }
+  .ph { width: 212px; height: 444px; border-radius: 34px; padding: 7px; }
+  .scr { border-radius: 28px; }
+  .ph.back { left: -2%; top: 40px; }
+  .ph.front { right: -2%; }
+  .res { padding: 12px 10px; gap: 5px; }
+  .res .amt { font-size: 32px; }
+  .tl div { padding: 6px 8px; }
+  .spark { display: none; }
+  .phones .sticker { width: 88px; height: 88px; left: 0; bottom: 6px; }
+  .phones .sticker b { font-size: 14px; }
+  .ptag { left: 30px; width: 130px; } .pbox { left: 20px; width: 156px; } .pread { left: 20px; }
+  .paycard { right: 8px; top: 20px; width: 190px; }
+  .qrbox { display: none; }
+  .final .ctas .btn { flex: 1 1 0; justify-content: center; padding: 0 12px; }
+  .slip { padding: 26px 18px 30px; transform: none; }
+  .slip input { font-size: 28px; }
+  .toks button { font-size: 12px; gap: 5px; }
+  .wrap { width: calc(100% - 32px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal, .glass, .notif { opacity: 1 !important; transform: none !important; }
-  .statement p span { color: var(--ink); }
+  .reveal, .notif { opacity: 1 !important; transform: none !important; }
+  .pbox, .pread { opacity: 1 !important; } .scanl { display: none; }
+  .hl::before { transform: rotate(-1.6deg) scaleX(1) !important; }
 }
 </style>
 </head>
@@ -243,14 +359,15 @@ footer a { color: var(--ink2); }
       <circle cx="60" cy="50" r="12.5" fill="none" stroke="#FF5B1F" stroke-width="4.5" />
     </g></g>
   </symbol>
-  <symbol id="arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+  <symbol id="ill-camera" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M12 18h5l2-3h10l2 3h5v15H12z" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="25" r="5" fill="#FF5B1F" stroke="#121212" stroke-width="2.2"/></symbol><symbol id="ill-coins" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><circle cx="20" cy="22" r="8" fill="#FF5B1F" stroke="#121212" stroke-width="2.2"/><circle cx="29" cy="27" r="8" fill="#fff" stroke="#121212" stroke-width="2.2"/><path d="M29 23v8M26.5 25h4" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-calendar" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><rect x="12" y="14" width="24" height="21" rx="3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14h24v6H12z" fill="#FF5B1F" stroke="#121212" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 11v5M30 11v5M18 27h4M26 27h4" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-swap" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><circle cx="24" cy="24" r="12" fill="#FF5B1F"/><path d="M17 20h14l-4-4M31 28H17l4 4" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-phonecheck" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><rect x="15" y="10" width="15" height="27" rx="3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 33h5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="30" r="6" fill="#FF5B1F" stroke="#121212" stroke-width="2.2"/><path d="m28.5 30 1.8 1.8 3.2-3.4" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-gasless" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M14 35V14a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v21M12 35h17M27 19h3l3 3v8a2 2 0 0 0 4 0V18l-3-3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="15" width="7" height="6" rx="1" fill="#FF5B1F" stroke="#121212" stroke-width="2"/><path d="M11 38 37 10" stroke="#FF5B1F" stroke-width="3" stroke-linecap="round"/></symbol><symbol id="ill-tag" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M10 24 17 14h20v20H17z" fill="#FF5B1F" stroke="#121212" stroke-width="2.2" stroke-linejoin="round"/><circle cx="18" cy="24" r="2.5" fill="#fff" stroke="#121212" stroke-width="2"/><path d="M24 22h8M24 27h5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-wallet" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><rect x="11" y="16" width="26" height="19" rx="3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 20l17-7 3 5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 23h9v7h-9a3.5 3.5 0 0 1 0-7z" fill="#FF5B1F" stroke="#121212" stroke-width="2.2" stroke-linejoin="round"/></symbol><symbol id="ill-bell" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M16 30V22a8 8 0 0 1 16 0v8l2 3H14z" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 36a3 3 0 0 0 6 0" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="15" r="4.5" fill="#FF5B1F" stroke="#121212" stroke-width="2"/></symbol><symbol id="ill-shop" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="12" fill="#121212"/><path d="M10 19h28l-3-7H13z" fill="#FF5B1F"/><path d="M15 12l-2 7M21 12l-1 7M27 12l1 7M33 12l2 7" stroke="#121212" stroke-width="1.6"/><path d="M12 22v14h24V22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><rect x="21" y="27" width="6" height="9" fill="#fff"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" /></symbol>
   <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z" /></symbol>
 </svg>
 
-<nav class="top">
+<nav class="top" id="nav">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Worth It home"><svg width="34" height="34"><use href="#mark" /></svg>worth it<span class="dot">.</span></a>
+    <a class="brand" href="#top" aria-label="Worth It home"><svg width="34" height="34"><use href="#mark" /></svg><span>worth it<span class="dot">.</span></span></a>
     <div class="links">
       <a href="#prices">Live prices</a>
       <a href="#pay">Pay</a>
@@ -258,174 +375,206 @@ footer a { color: var(--ink2); }
       <a href="#demo">Demo</a>
       <a data-link="github" href="#">GitHub</a>
     </div>
-    <a class="pill sm" data-link="apk" href="#">Get the app</a>
+    <a class="btn ink sm navcta" data-link="apk" href="#"><svg width="16" height="16"><use href="#down" /></svg>Get the APK</a>
   </div>
 </nav>
 
 <header class="hero" id="top">
   <div class="wrap">
-    <h1 class="reveal">Every price tag, in your <em class="s">crypto.</em></h1>
-    <p class="lead reveal d1">Point your camera at anything for sale. See what it costs in SOL, USDC or SKR, whether your wallet covers it, and pay, save or split it on the spot.</p>
-    <div class="ctas reveal d2">
-      <a class="pill lg" data-link="apk" href="#"><span class="t">Get the app</span><span class="a"><svg width="22" height="22"><use href="#arrow" /></svg></span></a>
-      <a class="pill line" href="#demo"><svg width="18" height="18"><use href="#play" /></svg>Watch the demo</a>
+    <div>
+      <span class="k reveal">Scan · See · Pay · Gasless on Solana</span>
+      <h1 class="reveal d1">What's it worth in your <span class="hl">crypto?</span></h1>
+      <p class="lead reveal d2">Point your camera at any price tag. See what it costs in SOL, USDC or SKR, whether your wallet covers it, and what it cost you last month. Then pay, save or split it on the spot.</p>
+      <div class="ctas two reveal d3">
+        <a class="btn ink" data-link="apk" href="#"><svg width="18" height="18"><use href="#down" /></svg>Download APK</a>
+        <a class="btn out" data-link="github" href="#"><svg width="18" height="18"><use href="#gh" /></svg>GitHub</a>
+      </div>
+      <a class="demolink reveal d3" href="#demo"><span><svg width="12" height="12"><use href="#play" /></svg></span>Watch the 3-minute demo</a>
+      <div class="paywith reveal d3">
+        <div class="logos">
+          <span><img src="/static/skr.jpg" alt="SKR" /></span>
+          <span class="sol"><img src="/static/solana.png" alt="Solana" /></span>
+          <span><img src="/static/usd-coin.png" alt="USDC" /></span>
+          <span class="fiat">₦</span>
+        </div>
+        <span class="gl"><i></i>GASLESS · NO FEES TO CONNECT</span>
+      </div>
     </div>
-    <div class="photo reveal" id="photo">
-      <img src="/static/hero.jpg" alt="A young man smiling and holding out his phone" fetchpriority="high" />
-      <div class="glass g2"><small>Scanned in Ikeja</small><span class="chip"><i>₦</i>Headphones ₦450,000</span></div>
-      <div class="glass g1"><small>Tolu</small><span class="chip"><i>◎</i><span id="heroSol">5.57 SOL</span> · covered</span></div>
-      <div class="glass g3"><small>Gadget Hub</small><span class="chip"><i>✓</i>Received <span id="heroUsdc">332</span> USDC</span></div>
+    <div class="phones reveal d1" id="phones" aria-label="The Worth It app: scanning a price tag and showing it costs 5.57 SOL">
+      <div class="ph back" aria-hidden="true">
+        <div class="scr cam">
+          <div class="shelf a"></div><div class="shelf b"></div><div class="shelf c"></div><div class="lip"></div><div class="front"></div>
+          <div class="ptag"><small>Wireless headphones</small><b>₦450,000</b></div>
+          <div class="pbox"></div><div class="scanl"></div>
+          <div class="pread">₦450,000 · NGN · 98%</div>
+          <div class="psheet"><i></i><div class="mtabs"><span class="on">Price tag</span><span>Receipt</span><span>Pay QR</span></div><div class="shut"><b></b></div></div>
+        </div>
+      </div>
+      <div class="ph front">
+        <div class="scr res">
+          <div class="rh"><span class="chev">‹</span><span><b>Wireless headphones</b><small>₦450,000 · read from tag</small></span></div>
+          <small class="kk">IT COSTS YOU</small>
+          <div class="amt"><span id="heroSol">5.57</span><em>SOL</em></div>
+          <small class="mm">₦450,000 · 1 SOL = <span id="heroRate">₦80,848</span></small>
+          <div class="cov"><b style="width:72%"></b></div>
+          <div class="covt"><span>Covered</span><span>you have 7.80</span></div>
+          <div class="tl">
+            <div class="on"><img src="/static/solana.png" alt="" class="solimg" /><b>SOL</b><span class="g">Covered</span><span class="n" id="hSol2">5.57</span></div>
+            <div><img src="/static/usd-coin.png" alt="" /><b>USDC</b><span class="w">Short</span><span class="n" id="hUsdc">332</span></div>
+            <div><img src="/static/skr.jpg" alt="" /><b>SKR</b><span class="g">Covered</span><span class="n" id="hSkr">39,164</span></div>
+          </div>
+          <div class="spark"><svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true"><path d="M2 40 L20 38 L40 36 L60 30 L80 32 L100 24 L120 26 L140 18 L160 14 L180 10 L198 8" fill="none" stroke="#121212" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="198" cy="8" r="4" fill="#FF5B1F" stroke="#fff" stroke-width="2"/></svg><small><span>30 DAYS AGO</span><span>TODAY</span></small></div>
+          <div class="btns"><span>Save for it</span><span>Pay</span></div>
+        </div>
+      </div>
+      <div class="sticker" aria-hidden="true"><small>NETWORK FEE</small><b>GASLESS</b></div>
     </div>
   </div>
 </header>
 
-<section class="statement">
-  <div class="wrap">
-    <p id="statement">Crypto prices mean nothing until you're standing in front of something you want. Worth It reads the tag in naira, dollars or pounds and shows what it costs in your own tokens, and what it cost last month. Pay any shop with any token. Save for it. Split the bill. We pay the network fees.</p>
-    <div class="works reveal">
-      <span>Works with</span>
-      <div class="stack">
-        <span style="background:#121212;color:#fff">SKR</span>
-        <span style="background:#ff5b1f">SOL</span>
-        <span style="background:#e6e3da">USDC</span>
-        <span style="background:#f5d58a">₦</span>
-        <span style="background:#d9e8f6">$</span>
-        <span style="background:#e3f4d9">£</span>
-      </div>
-      <span>Seeker Wallet, Phantom, Solflare and any Solana mobile wallet</span>
-    </div>
-  </div>
-</section>
+<div class="tape" aria-label="Everyday Lagos prices in crypto, live">
+  <div class="track" id="track"></div>
+</div>
 
-<section class="obj">
-  <div class="wrap">
-    <h2 class="reveal">Know the <em class="s">real</em> price.</h2>
-    <p class="sub reveal d1">A price tag in naira is a different number in SOL every day. Worth It shows you both, and how it moved this month.</p>
+<section id="real">
+  <div class="wrap objs">
+    <div>
+      <div class="sh reveal" style="margin-bottom:0">
+        <span class="k">Know the real price</span>
+        <h2>The tag says naira. Your wallet says <span class="hl">SOL.</span></h2>
+        <p>A price in naira is a different number in your tokens every day. Worth It shows you both, and how it moved this month.</p>
+      </div>
+      <div class="facts3 reveal d1">
+        <div><svg class="ill" aria-hidden="true"><use href="#ill-camera" /></svg><span><b>Read on your phone.</b> The camera finds the price and currency. Nothing is uploaded.</span></div>
+        <div><svg class="ill" aria-hidden="true"><use href="#ill-coins" /></svg><span><b>Priced by CoinGecko.</b> SOL, USDC, SKR and every safe token you hold, in your local currency.</span></div>
+        <div><svg class="ill" aria-hidden="true"><use href="#ill-calendar" /></svg><span><b>Last month vs today.</b> See if waiting made it cheaper in your tokens.</span></div>
+      </div>
+    </div>
     <div class="scene reveal d2" aria-hidden="true">
       <div class="coin naira c1"><div class="f">₦</div><div class="f b">₦</div></div>
-      <div class="coin sol c2"><div class="f">SOL</div><div class="f b">SOL</div></div>
-      <div class="coin usdc c3"><div class="f">USDC</div><div class="f b">USDC</div></div>
-      <div class="coin skr c4"><div class="f">SKR</div><div class="f b">SKR</div></div>
+      <div class="coin sol c2"><div class="f"><img src="/static/solana.png" alt="" /></div><div class="f b"><img src="/static/solana.png" alt="" /></div></div>
+      <div class="coin c3"><div class="f"><img src="/static/usd-coin.png" alt="" /></div><div class="f b"><img src="/static/usd-coin.png" alt="" /></div></div>
+      <div class="coin c4"><div class="f"><img src="/static/skr.jpg" alt="" /></div><div class="f b"><img src="/static/skr.jpg" alt="" /></div></div>
       <div class="tagshadow"></div>
-      <div class="tag3d"><div class="face"></div><div class="string"></div><div class="hole"></div><div class="txt"><small>Wireless headphones</small><b>₦450,000</b></div></div>
+      <div class="tag3d"><div class="face"></div><div class="hole"></div><div class="txt"><small>Wireless headphones</small><b>₦450,000</b></div></div>
     </div>
   </div>
 </section>
 
-<section id="prices" style="padding:40px 0 0">
-  <div class="wrap">
-    <div class="calc reveal">
-      <div class="left">
-        <div class="scene2" aria-hidden="true">
-          <div class="coin skr" style="left:18%;top:18%;width:150px;height:150px"><div class="f" style="font-size:32px">SKR</div><div class="f b" style="font-size:32px">SKR</div></div>
-          <div class="coin sol" style="left:52%;top:40%;width:110px;height:110px;animation-delay:-3s,-2s"><div class="f">SOL</div><div class="f b">SOL</div></div>
-        </div>
-        <h2><em class="s">Live</em> from CoinGecko</h2>
-        <p>Type any price. Every number here comes from CoinGecko, the same way it does in the app: local currency prices, Solana token prices and 30-day history.</p>
-      </div>
-      <div class="right">
-        <div class="card" aria-live="polite">
-          <span class="rate"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg><span id="rateTxt">1 SOL = ₦80,848</span></span>
-          <div class="field">
-            <label for="amt">Price on the tag</label>
-            <div class="row">
-              <select class="sel" id="cur" aria-label="Currency"><option>NGN</option><option>USD</option><option>GBP</option><option>EUR</option><option>KES</option><option>GHS</option><option>ZAR</option></select>
-              <input id="amt" inputmode="decimal" value="450,000" aria-label="Price" />
-            </div>
-          </div>
-          <div class="note" id="moveNote"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></svg><span id="moveTxt">Loading live prices…</span></div>
-          <div class="field">
-            <label for="tok">It costs you</label>
-            <div class="row">
-              <select class="sel" id="tok"><option>SOL</option><option>USDC</option><option>SKR</option></select>
-              <span class="out" id="outTxt">—</span>
-            </div>
-          </div>
-          <div class="facts">
-            <div><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span><span><small>30 days ago it was</small><b id="lastTxt">—</b></span></div>
-            <div><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M5 9l7-7 7 7" /></svg></span><span><small>Network fee</small><b>Paid by Worth It</b></span><span class="v">₦0</span></div>
-          </div>
-          <a class="go" data-link="apk" href="#">Scan it in the app</a>
-          <span class="fine">Prices by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> · <span id="updTxt">updating</span></span>
+<section id="prices" style="background:var(--paper2)">
+  <div class="wrap conv">
+    <div class="sh reveal" style="margin-bottom:0">
+      <span class="k">Live from CoinGecko</span>
+      <h2>Try any price. <span class="hl">Right now.</span></h2>
+      <p>This receipt uses the same live CoinGecko prices as the app: local currency, Solana token prices and the 30-day history. Change the price, the currency or the token.</p>
+    </div>
+    <div class="slip reveal d1" aria-live="polite">
+      <div class="head"><b>worth it.</b><small id="rateTxt">1 SOL = ₦80,848</small></div>
+      <div class="line">
+        <label for="amt">PRICE ON THE TAG</label>
+        <div class="in-row">
+          <select id="cur" aria-label="Currency"><option>NGN</option><option>USD</option><option>GBP</option><option>EUR</option><option>KES</option><option>GHS</option><option>ZAR</option></select>
+          <input id="amt" inputmode="decimal" value="450,000" />
         </div>
       </div>
+      <div class="line">
+        <label>PAY WITH</label>
+        <div class="toks" id="toks" role="group" aria-label="Token">
+          <button type="button" data-s="SOL" aria-pressed="true"><img src="/static/solana.png" alt="" style="padding:4px" />SOL</button>
+          <button type="button" data-s="USDC" aria-pressed="false"><img src="/static/usd-coin.png" alt="" />USDC</button>
+          <button type="button" data-s="SKR" aria-pressed="false"><img src="/static/skr.jpg" alt="" />SKR</button>
+        </div>
+      </div>
+      <div class="total"><span>YOU PAY</span><b id="outTxt">—</b></div>
+      <div class="rowx"><span>30 DAYS AGO</span><span id="lastTxt">—</span></div>
+      <div class="rowx"><span>CHANGE</span><span id="moveTxt">—</span></div>
+      <div class="rowx"><span>NETWORK FEE</span><span class="ok">GASLESS</span></div>
+      <div class="barcode" aria-hidden="true"></div>
+      <div class="foot">PRICES BY <a href="https://www.coingecko.com" target="_blank" rel="noopener">COINGECKO</a> · <span id="updTxt">UPDATING</span></div>
     </div>
   </div>
 </section>
 
-<section class="split" id="pay">
-  <div class="wrap grid">
-    <div class="copy reveal">
-      <h2>Pay <em class="s">any</em> shop.</h2>
-      <p class="sub">Scan the shop's Solana Pay code and pay with whatever you hold. The shop receives USDC in the same transaction.</p>
-      <ul>
-        <li><i>01</i><span><b>Any token in, USDC out.</b> Jupiter swaps your SOL or SKR into the exact amount the shop asked for.</span></li>
-        <li><i>02</i><span><b>One approval.</b> Your wallet opens once through Mobile Wallet Adapter. Your keys never leave it.</span></li>
-        <li><i>03</i><span><b>No gas.</b> We pay the network fee and any new account rent. Seeker Genesis holders pay no Worth It fee either.</span></li>
-      </ul>
-    </div>
-    <div class="frame reveal d1">
-      <img src="/static/pay.jpg" alt="A man smiling at his phone outside a shop" loading="lazy" />
-      <div class="qrphone">
-        <div class="top"><i>GH</i><span><b style="font-size:14px">Gadget Hub, Ikeja</b><br /><small>Solana Pay</small></span></div>
-        <small>You paid</small>
-        <span class="big" id="paySol">5.57 SOL</span>
-        <span class="paid"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>Shop got <span id="payUsdc">332</span> USDC</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="split" id="save">
-  <div class="wrap grid">
-    <div class="goalcard reveal" id="goalcard">
-      <div class="notif">
-        <span class="h"><svg width="16" height="16"><use href="#mark" /></svg><b>Worth It</b> · now</span>
-        <span class="t">Your wallet covers AirPods</span>
-        <span style="font-size:14px;color:var(--ink2)">₦380,000 is <span id="airSol">4.70</span> SOL today.</span>
-        <div class="acts"><span>Pay now</span><span>Later</span></div>
-      </div>
-      <div class="goal">
-        <div class="top"><b>Laptop</b><span id="goalPct">0%</span></div>
-        <div class="ticks" id="ticks"></div>
-        <small><span>₦1,250,000</span><span>SET ASIDE IN USDC</span></small>
-      </div>
-    </div>
-    <div class="copy reveal d1">
-      <h2>Save for it. <em class="s">We'll</em> tell you when.</h2>
-      <p class="sub">Not today? Put some aside in USDC so the price stops moving, and Worth It watches your wallet for you.</p>
-      <ul>
-        <li><i>01</i><span><b>Goals from a scan.</b> Tap "Save for it" on any price and it becomes a goal.</span></li>
-        <li><i>02</i><span><b>Your money stays yours.</b> Savings stay in your own wallet. No custody, no lockups.</span></li>
-        <li><i>03</i><span><b>"Your wallet covers it."</b> A push the moment your tokens are worth enough, with one tap to pay.</span></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="tech">
+<section id="pay">
   <div class="wrap">
-    <div class="head reveal">
-      <h2>Built <em class="s">properly</em> on Solana.</h2>
+    <div class="feat">
+      <div class="frame reveal">
+        <div class="pic"><img src="/static/pay.jpg" alt="A man smiling at his phone outside a shop" loading="lazy" /></div>
+        <span class="cap">LAGOS · SOLANA PAY</span>
+        <div class="paycard">
+          <div class="top"><svg class="shop" aria-hidden="true"><use href="#ill-shop" /></svg><span><b style="font-size:14px">Gadget Hub, Ikeja</b><br /><small>Solana Pay</small></span></div>
+          <small>You paid</small>
+          <span class="big" id="paySol">5.57 SOL</span>
+          <span class="g">✓ Shop got <span id="payUsdc">332</span> USDC</span>
+        </div>
+      </div>
+      <div class="copy reveal d1">
+        <span class="k">Pay</span>
+        <h2 style="font-size:clamp(36px,4.8vw,64px);line-height:1;letter-spacing:-.05em;font-weight:800;margin:14px 0 16px">Pay any shop, with <span class="hl">any token.</span></h2>
+        <p style="font-size:18px;line-height:1.55;color:var(--ink2);margin:0">Scan the shop's Solana Pay code. Pay with what you hold; the shop receives USDC in the same transaction.</p>
+        <ol>
+          <li><svg class="ill" aria-hidden="true"><use href="#ill-swap" /></svg><span><b>Any token in, USDC out.</b> Jupiter swaps your SOL or SKR into the exact amount the shop asked for.</span></li>
+          <li><svg class="ill" aria-hidden="true"><use href="#ill-phonecheck" /></svg><span><b>One approval.</b> Your wallet opens once through Mobile Wallet Adapter. Your keys never leave it.</span></li>
+          <li><svg class="ill" aria-hidden="true"><use href="#ill-gasless" /></svg><span><b>Gasless.</b> No SOL needed for network fees. Seeker Genesis holders pay no Worth It fee either.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="feat rev" id="save">
+      <div class="copy reveal">
+        <span class="k">Save</span>
+        <h2 style="font-size:clamp(36px,4.8vw,64px);line-height:1;letter-spacing:-.05em;font-weight:800;margin:14px 0 16px">Not today? <span class="hl">Save for it.</span></h2>
+        <p style="font-size:18px;line-height:1.55;color:var(--ink2);margin:0">Put some aside in USDC so the price stops moving, and Worth It watches your wallet for you.</p>
+        <ol>
+          <li><svg class="ill" aria-hidden="true"><use href="#ill-tag" /></svg><span><b>Goals from a scan.</b> Tap "Save for it" on any price and it becomes a goal.</span></li>
+          <li><svg class="ill" aria-hidden="true"><use href="#ill-wallet" /></svg><span><b>Your money stays yours.</b> Savings stay in your own wallet. No custody, no lockups.</span></li>
+          <li><svg class="ill" aria-hidden="true"><use href="#ill-bell" /></svg><span><b>"Your wallet covers it."</b> A push the moment your tokens are worth enough, with one tap to pay.</span></li>
+        </ol>
+      </div>
+      <div class="goalcard reveal d1" id="goalcard">
+        <div class="notif">
+          <span class="h"><svg width="16" height="16"><use href="#mark" /></svg><b>Worth It</b> · now</span>
+          <span class="t">Your wallet covers AirPods</span>
+          <span style="font-size:14px;color:var(--ink2)">₦380,000 is <span id="airSol">4.70</span> SOL today.</span>
+          <div class="acts"><span>Pay now</span><span>Later</span></div>
+        </div>
+        <div class="goal">
+          <div class="top"><b>Laptop</b><span id="goalPct">0%</span></div>
+          <div class="ticks" id="ticks"></div>
+          <small><span>₦1,250,000</span><span>SET ASIDE IN USDC</span></small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="sh reveal">
+      <span class="k">Under the hood</span>
+      <h2>Built properly on <span class="hl">Solana.</span></h2>
       <p>Seeker first, mainnet only, no custom program to trust. Every price from CoinGecko, every signature from your own wallet.</p>
     </div>
     <div class="tiles">
-      <div class="tile dark reveal"><span class="k">COINGECKO</span><b>Every number, attributed</b><p>Local fiat prices, onchain token prices, 30-day history, pool liquidity and holder data. Risky tokens never reach your pay list.</p><code>/simple/price · /onchain/…/token_price</code></div>
-      <div class="tile reveal d1"><span class="k">WALLET</span><b>Mobile Wallet Adapter</b><p>Connect and sign in with one approval, verified on our server with a single-use nonce.</p><code>signIn · signTransactions</code></div>
-      <div class="tile reveal d2"><span class="k">PAYMENTS</span><b>Solana Pay + Jupiter</b><p>ExactOut swaps to USDC, with the shop's reference keys so their checkout sees it.</p><code>transferChecked + reference</code></div>
-      <div class="tile reveal d3"><span class="k">SEEKER</span><b>Genesis perk and SKR</b><p>Genesis Token holders pay no fee. SKR is shown first and accepted everywhere.</p><code>@solana-mobile/skr-genesis-token</code></div>
+      <div class="tile reveal"><span class="k">CoinGecko</span><b>Every number, attributed</b><p>Local fiat prices, onchain token prices, 30-day history, pool liquidity and holder data. Risky tokens never reach your pay list.</p><code>/simple/price · /onchain/…/token_price</code></div>
+      <div class="tile reveal d1"><span class="k">Wallet</span><b>Mobile Wallet Adapter</b><p>Connect and sign in with one approval, verified on our server with a single-use nonce.</p><code>signIn · signTransactions</code></div>
+      <div class="tile reveal d2"><span class="k">Payments</span><b>Solana Pay, gasless</b><p>ExactOut swaps to USDC through Jupiter, carrying the shop's reference keys. Gasless for every user.</p><code>transferChecked + reference</code></div>
+      <div class="tile reveal d3"><span class="k">Seeker</span><b>Genesis perk and SKR</b><p>Genesis Token holders pay no fee. SKR is shown first and accepted everywhere.</p><code>@solana-mobile/skr-genesis-token</code></div>
     </div>
   </div>
 </section>
 
-<section id="demo" style="padding:110px 0 0">
+<section id="demo" style="padding-top:20px">
   <div class="wrap">
-    <h2 class="reveal" style="font-size:clamp(36px,4.4vw,58px);letter-spacing:-.045em;margin:0;font-weight:600">See it in a <em class="s">real</em> shop.</h2>
+    <div class="sh reveal">
+      <span class="k">Demo</span>
+      <h2>See it in a <span class="hl">real shop.</span></h2>
+    </div>
     <div class="video reveal d1" id="video">
       <div class="soon">
-        <span class="play"><svg width="32" height="32" style="color:#121212"><use href="#play" /></svg></span>
-        <b style="font-size:24px;letter-spacing:-.02em">Demo video coming soon</b>
-        <span style="color:#cfcbc0">Scan, connect, pay. Under three minutes.</span>
+        <span class="play"><svg width="30" height="30" style="color:#121212"><use href="#play" /></svg></span>
+        <b style="font-size:22px;letter-spacing:-.02em">Demo video coming soon</b>
+        <span class="mono" style="color:#cfcbc0;font-size:13px">SCAN · CONNECT · PAY · UNDER 3 MINUTES</span>
       </div>
     </div>
   </div>
@@ -433,17 +582,21 @@ footer a { color: var(--ink2); }
 
 <section class="final">
   <div class="wrap">
-    <h2 class="reveal">Is it worth it?<br /><em class="s">Now you'll know.</em></h2>
-    <div class="ctas reveal d1">
-      <a class="pill lg" data-link="apk" href="#"><span class="t">Download the APK</span><span class="a"><svg width="22" height="22"><use href="#arrow" /></svg></span></a>
-      <a class="pill line" data-link="github" href="#"><svg width="20" height="20"><use href="#gh" /></svg>View on GitHub</a>
+    <div class="reveal">
+      <span class="k" style="color:#b5b1a6">Free · Android · Solana mainnet</span>
+      <h2 style="margin-top:16px">Is it worth it? <span class="hl">Now you'll know.</span></h2>
+      <div class="ctas">
+        <a class="btn ink" style="background:var(--orange);color:var(--ink);box-shadow:4px 4px 0 #fff" data-link="apk" href="#"><svg width="18" height="18"><use href="#down" /></svg>Download the APK</a>
+        <a class="btn out" data-link="github" href="#"><svg width="18" height="18"><use href="#gh" /></svg>View on GitHub</a>
+      </div>
     </div>
+    <div class="qrbox reveal d1"><img src="/static/qr-apk.svg" alt="QR code to download the Worth It APK" /><span>SCAN WITH YOUR PHONE</span></div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="#top" style="font-size:18px"><svg width="28" height="28"><use href="#mark" /></svg>worth it<span class="dot">.</span></a>
+    <a class="brand" href="#top" style="font-size:18px"><svg width="28" height="28"><use href="#mark" /></svg><span>worth it<span class="dot">.</span></span></a>
     <span>Prices by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a></span>
     <div class="r">
       <a data-link="apk" href="#">Download</a>
@@ -454,9 +607,9 @@ footer a { color: var(--ink2); }
   </div>
 </footer>
 
-<a class="dl" id="dl" data-link="apk" href="#" aria-label="Download Worth It for Android">
-  <img src="/static/qr-apk.svg" alt="" />
-  <span><b>Download<br />Worth It</b><small>Android · free</small></span>
+<a class="badge" id="badge" data-link="apk" href="#" aria-label="Get the APK">
+  <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="circ" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0" /></defs><text font-family="Geist Mono, monospace" font-size="10.5" font-weight="600" letter-spacing="2.2" fill="#121212"><textPath href="#circ">GET THE APK · ANDROID · FREE ·</textPath></text></svg>
+  <span class="arr"><svg width="20" height="20"><use href="#down" /></svg></span>
 </a>
 
 <script>
@@ -474,27 +627,13 @@ const yt = /(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/.exec(LINKS.youtube)
 if (yt) document.getElementById('video').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0" title="Worth It demo" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.18 })
-document.querySelectorAll('.reveal, .photo, .goalcard').forEach((el) => io.observe(el))
+document.querySelectorAll('.reveal, .goalcard').forEach((el) => io.observe(el))
 
-// Statement: words light up as you scroll through it
-const st = document.getElementById('statement')
-st.innerHTML = st.textContent.split(' ').map((w) => `<span>${w}</span>`).join(' ')
-const words = [...st.querySelectorAll('span')]
-function fill() {
-  const r = st.getBoundingClientRect()
-  const p = reduce ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35)))
-  const n = Math.round(p * words.length)
-  words.forEach((w, i) => w.classList.toggle('lit', i < n))
-}
-
-// The floating download card appears after the hero
-const dl = document.getElementById('dl')
-function onScroll() { fill(); dl.classList.toggle('show', scrollY > innerHeight * 0.7) }
+const nav = document.getElementById('nav'), badge = document.getElementById('badge')
+function onScroll() { nav.classList.toggle('scrolled', scrollY > 10); badge.classList.toggle('show', scrollY > innerHeight * 0.7) }
 addEventListener('scroll', onScroll, { passive: true }); onScroll()
 
-// Goal ticks fill up when visible
 const ticks = document.getElementById('ticks')
 ticks.innerHTML = '<i></i>'.repeat(20)
 new IntersectionObserver((es, obs) => es.forEach((e) => {
@@ -504,7 +643,8 @@ new IntersectionObserver((es, obs) => es.forEach((e) => {
   const t = setInterval(() => { n++; ticks.children[n - 1].classList.add('on'); document.getElementById('goalPct').textContent = (n * 5 - 2) + '%'; if (n >= 14) clearInterval(t) }, reduce ? 0 : 70)
 }), { threshold: 0.4 }).observe(ticks)
 
-// Live prices from our API, which reads CoinGecko. Fallbacks keep the page working offline.
+// Live prices from our API, which reads CoinGecko. Fallbacks keep the page working if it can't be reached.
+const LOGO = { SOL: '/static/solana.png', USDC: '/static/usd-coin.png', SKR: '/static/skr.jpg' }
 const cache = {}
 const fallback = { SOL: 80848, USDC: 1354.8, SKR: 11.49 }
 const sym = { NGN: '₦', USD: '$', GBP: '£', EUR: '€', KES: 'KSh ', GHS: 'GH₵', ZAR: 'R' }
@@ -522,37 +662,53 @@ async function quote(cur) {
   return out
 }
 
-const amt = document.getElementById('amt'), cur = document.getElementById('cur'), tok = document.getElementById('tok')
+function tape(prices) {
+  const items = [['Jollof and chicken', 6500], ['Danfo ride, Yaba to CMS', 1500], ['1GB data', 1200], ['Suya platter', 12500], ['Wireless headphones', 450000], ['January rent', 600000], ['Laptop', 1250000], ['Cinema ticket', 7000], ['Chapman ×3', 7500]]
+  const syms = ['SOL', 'USDC', 'SKR']
+  const row = items.map(([name, ngn], i) => { const s = syms[i % 3]; return `<span class="item"><b>${name}</b> ₦${ngn.toLocaleString('en-US')} <span class="eq">=</span> <img src="${LOGO[s]}" alt="" ${s === 'SOL' ? 'style="padding:4px"' : ''}/> ${fmt(ngn / prices[s])} ${s}</span>` }).join('')
+  document.getElementById('track').innerHTML = row + row
+}
+
+let token = 'SOL'
+const amt = document.getElementById('amt'), cur = document.getElementById('cur')
 async function calc() {
-  const c = cur.value, s = tok.value
+  const c = cur.value, s = token
   const a = Number(amt.value.replace(/[^\d.]/g, '')) || 0
-  let price, lastPrice, live = true, q = null
+  let price, lastPrice, q = null
   try {
     q = await quote(c)
     price = q.tokens[s]?.price; lastPrice = q.tokens[s]?.lastPrice
-    document.getElementById('updTxt').textContent = 'updated ' + new Date(q.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  } catch { live = false; price = c === 'NGN' ? fallback[s] : null; document.getElementById('updTxt').textContent = 'sample prices' }
+    document.getElementById('updTxt').textContent = 'UPDATED ' + new Date(q.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  } catch { price = c === 'NGN' ? fallback[s] : null; document.getElementById('updTxt').textContent = 'SAMPLE PRICES' }
   if (!price) return
   const need = a / price
-  document.getElementById('outTxt').textContent = fmt(need)
+  document.getElementById('outTxt').textContent = `${fmt(need)} ${s}`
   document.getElementById('rateTxt').textContent = `1 ${s} = ${money(price, c)}`
-  const note = document.getElementById('moveNote'), mt = document.getElementById('moveTxt')
+  const mt = document.getElementById('moveTxt')
   if (lastPrice) {
     const was = a / lastPrice, d = need - was
     document.getElementById('lastTxt').textContent = `${fmt(was)} ${s}`
-    note.classList.toggle('warn', d > 0)
-    mt.textContent = d <= 0 ? `${fmt(-d)} ${s} cheaper than a month ago` : `${fmt(d)} ${s} more than a month ago`
-  } else { document.getElementById('lastTxt').textContent = '—'; note.classList.remove('warn'); mt.textContent = live ? 'Live price' : 'Sample price' }
-  // Keep the illustrative chips on the page in step with today's prices
+    mt.textContent = d <= 0 ? `▼ ${fmt(-d)} ${s} CHEAPER` : `▲ ${fmt(d)} ${s} MORE`
+    mt.className = d <= 0 ? 'ok' : 'warn'
+  } else { document.getElementById('lastTxt').textContent = '—'; mt.textContent = '—'; mt.className = '' }
   if (c === 'NGN' && q) {
     const sol = q.tokens.SOL?.price, usdc = q.tokens.USDC?.price
-    if (sol) { document.getElementById('heroSol').textContent = fmt(450000 / sol) + ' SOL'; document.getElementById('paySol').textContent = fmt(450000 / sol) + ' SOL'; document.getElementById('airSol').textContent = fmt(380000 / sol) }
-    if (usdc) { document.getElementById('heroUsdc').textContent = Math.round(450000 / usdc); document.getElementById('payUsdc').textContent = Math.round(450000 / usdc) }
+    if (sol) { document.getElementById('heroSol').textContent = fmt(450000 / sol); document.getElementById('paySol').textContent = fmt(450000 / sol) + ' SOL'; document.getElementById('airSol').textContent = fmt(380000 / sol) }
+    if (usdc) document.getElementById('payUsdc').textContent = Math.round(450000 / usdc)
+    if (sol) { document.getElementById('hSol2').textContent = fmt(450000 / sol); document.getElementById('heroRate').textContent = money(sol, 'NGN') }
+    if (usdc) document.getElementById('hUsdc').textContent = fmt(450000 / usdc)
+    const skr = q.tokens.SKR?.price; if (skr) document.getElementById('hSkr').textContent = fmt(450000 / skr)
+    tape(Object.fromEntries(Object.entries(q.tokens).map(([k, v]) => [k, v.price])))
   }
 }
+document.querySelectorAll('#toks button').forEach((b) => b.addEventListener('click', () => {
+  token = b.dataset.s
+  document.querySelectorAll('#toks button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+  calc()
+}))
 amt.addEventListener('input', () => { const d = amt.value.replace(/[^\d.]/g, ''); const [i, f] = d.split('.'); amt.value = (i ? Number(i).toLocaleString('en-US') : '') + (f !== undefined ? '.' + f.slice(0, 2) : ''); calc() })
 cur.addEventListener('change', () => { amt.value = { NGN: '450,000', USD: '299', GBP: '80', EUR: '90', KES: '25,000', GHS: '1,800', ZAR: '3,500' }[cur.value]; calc() })
-tok.addEventListener('change', calc)
+tape(fallback)
 calc()
 </script>
 </body>
