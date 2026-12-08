@@ -1,11 +1,17 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
+import { Image } from 'expo-image'
 import { Redirect } from 'expo-router'
 import { useState } from 'react'
 import { Linking, Text, View } from 'react-native'
-import { walletErrorMessage, useSession } from '@/lib/session'
-import { Button, Loading, Mono, Notice, Screen, T } from '@/ui/kit'
+import { useSession, walletErrorMessage } from '@/lib/session'
 import { LogoMark } from '@/ui/logo'
+import { Button, Chip, Loading, Notice, Screen, Serif, TokenLogo } from '@/ui/kit'
 import { c, f } from '@/ui/theme'
+
+function Glass({ children, style }: { children: React.ReactNode; style: object }) {
+  return (
+    <View style={[{ position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, paddingLeft: 6, paddingRight: 14, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' }, style]}>{children}</View>
+  )
+}
 
 export default function ConnectScreen() {
   const { ready, user, connect, connecting } = useSession()
@@ -25,75 +31,49 @@ export default function ConnectScreen() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <LogoMark size={36} />
-          <Text style={{ fontFamily: f.bold, fontSize: 22, letterSpacing: -0.9, color: c.ink }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
+          <LogoMark size={32} />
+          <Text style={{ fontFamily: f.bold, fontSize: 20, letterSpacing: -0.9, color: c.ink }}>
             worth it<Text style={{ color: c.orange }}>.</Text>
           </Text>
         </View>
-        <View style={{ borderWidth: 1, borderColor: c.border, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 }}>
-          <Mono size={11} color={c.muted}>
-            MAINNET
-          </Mono>
-        </View>
+        <Chip label="Mainnet" dot />
       </View>
 
-      <View style={{ height: 250, marginTop: 8 }}>
-        <View style={{ position: 'absolute', left: 6, top: 18, width: 290, backgroundColor: '#fff', borderRadius: 6, overflow: 'hidden', transform: [{ rotate: '-2.5deg' }], elevation: 6 }}>
-          <View style={{ height: 8, backgroundColor: c.orange }} />
-          <View style={{ padding: 14, gap: 8 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Mono size={10} color={c.muted}>
-                AUDIO / 20418
-              </Mono>
-              <Mono size={10} color={c.muted}>
-                IKEJA
-              </Mono>
-            </View>
-            <T v="label" style={{ fontSize: 15 }}>
-              Wireless headphones
-            </T>
-            <Mono size={38} weight="semi">
-              ₦450,000
-            </Mono>
+      <View style={{ height: 320, borderRadius: 28, overflow: 'hidden', backgroundColor: '#8C8B62' }}>
+        <Image source={require('../../assets/images/hero.jpg')} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition={{ top: '25%' }} accessibilityLabel="A young man smiling and holding out his phone" />
+        <Glass style={{ right: 14, top: 16 }}>
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: f.semi, fontSize: 13 }}>₦</Text>
+          </View>
+          <Text style={{ color: '#fff', fontFamily: f.semi, fontSize: 14 }}>Headphones ₦450,000</Text>
+        </Glass>
+        <Glass style={{ left: 14, bottom: 18 }}>
+          <TokenLogo symbol="SOL" size={28} />
+          <Text style={{ color: '#fff', fontFamily: f.semi, fontSize: 14 }}>Covered in SOL</Text>
+        </Glass>
+      </View>
+
+      <Text style={{ fontFamily: f.semi, fontSize: 34, lineHeight: 37, letterSpacing: -1.6, color: c.ink, textAlign: 'center', marginTop: 4 }}>
+        Every price tag, in your <Serif size={38}>crypto.</Serif>
+      </Text>
+      <Text style={{ fontFamily: f.regular, fontSize: 15, lineHeight: 21, color: c.muted, textAlign: 'center' }}>Scan it. See it in SOL, USDC or SKR. Pay, save or split on the spot.</Text>
+
+      <View style={{ marginTop: 'auto', gap: 12 }}>
+        {error && <Notice text={error} tone="error" />}
+        <Button title="Connect wallet" icon="wallet-outline" onPress={onConnect} loading={connecting} />
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <Chip label="Gasless" dot />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: c.border }}>
+            <TokenLogo symbol="SKR" size={18} />
+            <Text style={{ fontFamily: f.medium, fontSize: 12, color: c.ink }}>Genesis holders pay no fee</Text>
           </View>
         </View>
-        <View style={{ position: 'absolute', right: 4, top: 112, width: 136, height: 136, borderRadius: 68, backgroundColor: c.orange, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '8deg' }] }}>
-          <Mono size={10} color="#2A0E02">
-            IN YOUR CRYPTO
-          </Mono>
-          <Text style={{ fontFamily: f.bold, fontSize: 22, color: c.ink, marginTop: 4 }}>SOL · SKR</Text>
-          <Text style={{ fontFamily: f.semi, fontSize: 13, color: c.ink }}>BONK · USDC</Text>
-        </View>
-      </View>
-
-      <T v="h1">Know what it's worth in your crypto.</T>
-      <T v="body" style={{ color: c.muted }}>
-        Scan any price tag. Pay, save or split it on the spot. We pay the network fees.
-      </T>
-
-      <View style={{ marginTop: 'auto', gap: 10 }}>
-        {error && <Notice text={error} tone="error" />}
-        <Button title="Connect wallet" icon="phone-portrait-outline" onPress={onConnect} loading={connecting} style={{ height: 56 }} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
-          {['SEEKER WALLET', 'PHANTOM', 'SOLFLARE', 'ANY MWA WALLET'].map((w) => (
-            <View key={w} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 5, paddingHorizontal: 7, paddingVertical: 3, backgroundColor: w === 'SEEKER WALLET' ? '#fff' : 'transparent' }}>
-              <Mono size={10} color={w === 'SEEKER WALLET' ? c.ink : c.muted}>
-                {w}
-              </Mono>
-            </View>
-          ))}
-        </View>
-        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 10, borderRadius: 10, backgroundColor: c.peach }}>
-          <Ionicons name="star-outline" size={16} color="#6E2405" />
-          <Text style={{ flex: 1, fontFamily: f.medium, fontSize: 13, color: '#6E2405' }}>Hold a Seeker Genesis Token? You pay no Worth It fees.</Text>
-        </View>
-        <Text style={{ textAlign: 'center', fontFamily: f.regular, fontSize: 12, color: c.faint, lineHeight: 17 }}>
-          Connects with Mobile Wallet Adapter. Your keys stay in your wallet. Prices by{' '}
+        <Text style={{ textAlign: 'center', fontFamily: f.regular, fontSize: 11, color: c.faint }}>
+          Seeker Wallet · Phantom · Solflare · Prices by{' '}
           <Text style={{ color: c.orangeInk }} onPress={() => Linking.openURL('https://www.coingecko.com')}>
             CoinGecko
           </Text>
-          .
         </Text>
       </View>
     </Screen>

@@ -6,7 +6,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { api, type Built, type WalletData } from '@/lib/api'
 import { amount as fmtAmount, money, short } from '@/lib/format'
 import { useSession, walletErrorMessage } from '@/lib/session'
-import { Attribution, Button, Card, Header, Kicker, Mono, Notice, Row, Screen, T } from '@/ui/kit'
+import { Attribution, Button, Card, Chip, Header, Notice, Row, Screen, Serif, T, TokenLogo } from '@/ui/kit'
 import { c, f } from '@/ui/theme'
 
 type Params = { recipient?: string; usdcAmount?: string; amount?: string; currency?: string; references?: string; label?: string; message?: string; kind?: 'pay' | 'split'; billId?: string }
@@ -84,62 +84,71 @@ export default function PayScreen() {
     }
   }
 
-  const title = kind === 'split' ? 'Pay your share' : 'Confirm payment'
+  const title = kind === 'split' ? 'Pay your' : 'Confirm'
+  const accent = kind === 'split' ? 'share' : 'payment'
+  const shop = p.label || (kind === 'split' ? 'Split' : 'Solana Pay')
   return (
     <Screen scroll>
-      <Header title={title} right={<Chip />} />
-      <Card style={{ gap: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: '#fff', fontFamily: f.bold, fontSize: 15 }}>{(p.label || 'Shop').slice(0, 2).toUpperCase()}</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <T v="label" style={{ fontSize: 15 }}>
-              {p.label || (kind === 'split' ? 'Split' : 'Solana Pay')}
-            </T>
-            <Mono size={12} color={c.muted}>
-              {kind === 'split' ? 'to the friend who paid' : `solana pay · ${short(p.recipient)}`}
-            </Mono>
-          </View>
+      <Header title={title} accent={accent} right={<Chip label="Mainnet" dot />} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="storefront" size={22} color={c.orange} />
         </View>
-        {!p.usdcAmount && kind === 'pay' ? (
-          <View style={{ gap: 6 }}>
-            <Kicker>Price ({currency})</Kicker>
-            <TextInput
-              accessibilityLabel="Price"
-              keyboardType="decimal-pad"
-              value={typed}
-              onChangeText={setTyped}
-              placeholder="Type the price"
-              placeholderTextColor={c.faint}
-              style={{ height: 52, borderRadius: 12, borderWidth: 1.5, borderColor: c.ink, paddingHorizontal: 14, fontFamily: f.monoSemi, fontSize: 22, color: c.ink }}
-            />
-          </View>
-        ) : null}
-        <View style={{ borderTopWidth: 1, borderStyle: 'dashed', borderTopColor: c.line, paddingTop: 10, gap: 4 }}>
-          <Kicker>You pay</Kicker>
-          <Text style={{ fontFamily: f.monoSemi, fontSize: 34, letterSpacing: -1.6, color: c.ink }}>
-            {built ? fmtAmount(built.payAmount) : '—'}
-            <Text style={{ fontFamily: f.bold, fontSize: 18 }}> {built?.paySymbol ?? ''}</Text>
-          </Text>
-          <Mono size={12} color={c.muted}>
-            {built ? `${kind === 'split' ? 'Friend' : 'Shop'} receives ${built.usdcAmount.toFixed(2)} USDC` : building ? 'Getting the best route…' : ' '}
-            {localAmount ? ` · ${money(localAmount, currency)}` : ''}
-          </Mono>
+        <View style={{ flex: 1 }}>
+          <T v="label" style={{ fontSize: 16 }}>
+            {shop}
+          </T>
+          <T v="small">{kind === 'split' ? 'To the friend who paid' : `Solana Pay · ${short(p.recipient)}`}</T>
         </View>
+      </View>
+
+      {!p.usdcAmount && kind === 'pay' ? (
+        <View style={{ gap: 6 }}>
+          <T v="small">Price ({currency})</T>
+          <TextInput
+            accessibilityLabel="Price"
+            keyboardType="decimal-pad"
+            value={typed}
+            onChangeText={setTyped}
+            placeholder="Type the price"
+            placeholderTextColor={c.faint}
+            style={{ height: 56, borderRadius: 18, backgroundColor: c.card, paddingHorizontal: 18, fontFamily: f.semi, fontSize: 22, color: c.ink }}
+          />
+        </View>
+      ) : null}
+
+      <Card style={{ padding: 18, gap: 4 }}>
+        <T v="small">You pay</T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          {built ? <TokenLogo symbol={built.paySymbol} size={32} /> : null}
+          <Text style={{ fontFamily: f.semi, fontSize: 34, letterSpacing: -1.5, color: c.ink }}>{built ? fmtAmount(built.payAmount) : '—'}</Text>
+          <Serif size={26}>{built?.paySymbol ?? ''}</Serif>
+        </View>
+        <View style={{ height: 1, backgroundColor: c.border, marginVertical: 14 }} />
+        <View style={{ position: 'absolute', alignSelf: 'center', top: 82, width: 40, height: 40, borderRadius: 20, backgroundColor: c.orange, borderWidth: 4, borderColor: c.card, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="arrow-down" size={16} color={c.ink} />
+        </View>
+        <T v="small">{kind === 'split' ? 'Your friend receives' : 'Shop receives'}</T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <TokenLogo symbol="USDC" size={32} />
+          <Text style={{ fontFamily: f.semi, fontSize: 34, letterSpacing: -1.5, color: c.ink }}>{built ? built.usdcAmount.toFixed(2) : building ? '…' : '—'}</Text>
+          <Serif size={26}>USDC</Serif>
+        </View>
+        {localAmount ? <T v="small">{money(localAmount, currency)}</T> : null}
       </Card>
 
       <View style={{ gap: 8 }}>
-        <Kicker>Pay with</Kicker>
+        <T v="small">Pay with</T>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {tokens.map((t) => {
             const on = t.mint === mint
             return (
-              <Pressable key={t.mint} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setMint(t.mint)} style={{ paddingHorizontal: 14, height: 56, borderRadius: 12, justifyContent: 'center', borderWidth: on ? 2 : 1, borderColor: on ? c.ink : c.line, backgroundColor: on ? c.cardAlt : '#fff' }}>
-                <Text style={{ fontFamily: f.semi, fontSize: 15, color: c.ink }}>{t.symbol}</Text>
-                <Mono size={11} color={c.muted}>
-                  {fmtAmount(t.amount)}
-                </Mono>
+              <Pressable key={t.mint} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setMint(t.mint)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 6, paddingRight: 14, height: 48, borderRadius: 999, borderWidth: on ? 2 : 1, borderColor: on ? c.ink : c.border, backgroundColor: on ? c.card : '#fff' }}>
+                <TokenLogo symbol={t.symbol} size={34} />
+                <View>
+                  <Text style={{ fontFamily: f.semi, fontSize: 14, color: c.ink }}>{t.symbol}</Text>
+                  <Text style={{ fontFamily: f.regular, fontSize: 11, color: c.muted }}>{fmtAmount(t.amount)}</Text>
+                </View>
               </Pressable>
             )
           })}
@@ -148,36 +157,20 @@ export default function PayScreen() {
       </View>
 
       {built ? (
-        <Card style={{ paddingVertical: 4, gap: 0 }}>
-          <Row label="Swap" value={built.route ?? 'USDC transfer'} />
-          {built.priceImpact != null && built.priceImpact > 0 ? <Row label="Price impact · max slippage" value={`${built.priceImpact.toFixed(2)}% · 0.5%`} mono /> : null}
-          <Row label="Worth It fee" value={built.feeWaived ? 'Free · Genesis holder' : built.feeUsdc ? `${built.feeUsdc.toFixed(2)} USDC` : 'Free'} color={built.feeWaived || !built.feeUsdc ? c.ok : undefined} />
-          <Row label="Network fee" value="Paid by Worth It" color={c.ok} last />
-        </Card>
+        <View>
+          <Row label="Route" value={built.route ?? 'USDC transfer'} />
+          {built.priceImpact != null && built.priceImpact > 0 ? <Row label="Price impact" value={`${built.priceImpact.toFixed(2)}%`} mono /> : null}
+          <Row label="Worth It fee" value={built.feeWaived ? '₦0 · Genesis' : built.feeUsdc ? `${built.feeUsdc.toFixed(2)} USDC` : 'Free'} color={built.feeWaived || !built.feeUsdc ? c.ok : undefined} />
+          <Row label="Network fee" value="Gasless" color={c.ok} last />
+        </View>
       ) : null}
       {built?.solBufferNote ? <T v="small">{built.solBufferNote}</T> : null}
       {error ? <Notice text={error} tone="error" /> : null}
 
-      <View style={{ marginTop: 'auto', gap: 8 }}>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-          <Ionicons name="shield-checkmark-outline" size={16} color={c.ok} style={{ marginTop: 1 }} />
-          <T v="small" style={{ flex: 1, fontSize: 12 }}>
-            Token safety and pool liquidity checked with CoinGecko data. Only this exact transaction gets our fee signature.
-          </T>
-        </View>
-        <Button title="Approve in your wallet" icon="phone-portrait-outline" onPress={approve} loading={paying} disabled={!built || building} style={{ height: 56 }} />
-        <Attribution extra="opens your wallet to sign · Mobile Wallet Adapter" />
+      <View style={{ marginTop: 'auto', gap: 10 }}>
+        <Button title="Approve in your wallet" icon="phone-portrait-outline" onPress={approve} loading={paying} disabled={!built || building} />
+        <Attribution extra="opens your wallet · Mobile Wallet Adapter" />
       </View>
     </Screen>
-  )
-}
-
-function Chip() {
-  return (
-    <View style={{ borderWidth: 1, borderColor: c.border, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 }}>
-      <Mono size={11} color={c.muted}>
-        MAINNET
-      </Mono>
-    </View>
   )
 }

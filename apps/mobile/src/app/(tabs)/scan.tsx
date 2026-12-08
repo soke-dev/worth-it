@@ -143,14 +143,14 @@ export default function ScanScreen() {
       </SafeAreaView>
 
       {mode !== 'qr' && permission?.granted ? (
-        <View pointerEvents="none" style={{ position: 'absolute', left: 40, right: 40, top: '24%', height: mode === 'price' ? 150 : 320, borderWidth: 2, borderColor: c.orange, borderRadius: 8 }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: 40, right: 40, top: '24%', height: mode === 'price' ? 150 : 320, borderWidth: 2.5, borderColor: c.orange, borderRadius: 20 }} />
       ) : null}
-      {mode === 'qr' && permission?.granted ? <View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: '22%', width: 240, height: 240, borderWidth: 2, borderColor: c.orange, borderRadius: 16 }} /> : null}
+      {mode === 'qr' && permission?.granted ? <View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: '22%', width: 240, height: 240, borderWidth: 2.5, borderColor: c.orange, borderRadius: 28 }} /> : null}
 
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: c.paper, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18, paddingTop: 12, gap: 12 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: c.paper, borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 18, paddingTop: 12, gap: 14 }}>
         <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: c.border }} />
         {message ? (
-          <View style={{ padding: 10, borderRadius: 10, backgroundColor: c.warnBg }}>
+          <View style={{ padding: 12, borderRadius: 16, backgroundColor: c.warnBg }}>
             <Text style={{ fontFamily: f.medium, fontSize: 13, color: c.warn }}>{message}</Text>
           </View>
         ) : (
@@ -161,7 +161,7 @@ export default function ScanScreen() {
 
         {manual ? (
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Pressable onPress={cycleCurrency} style={{ height: 52, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1.5, borderColor: c.ink, justifyContent: 'center' }}>
+            <Pressable onPress={cycleCurrency} style={{ height: 52, paddingHorizontal: 16, borderRadius: 999, backgroundColor: c.paper2, justifyContent: 'center' }}>
               <Mono weight="semi">{currency}</Mono>
             </Pressable>
             <TextInput
@@ -173,13 +173,13 @@ export default function ScanScreen() {
               onSubmitEditing={submitTyped}
               placeholder="450000"
               placeholderTextColor={c.faint}
-              style={{ flex: 1, height: 52, borderRadius: 12, borderWidth: 1.5, borderColor: c.ink, backgroundColor: '#fff', paddingHorizontal: 14, fontFamily: f.monoSemi, fontSize: 20, color: c.ink }}
+              style={{ flex: 1, height: 52, borderRadius: 999, backgroundColor: c.paper2, paddingHorizontal: 18, fontFamily: f.semi, fontSize: 20, color: c.ink }}
             />
-            <Button title="Go" onPress={submitTyped} style={{ width: 64 }} />
+            <Button title="Go" onPress={submitTyped} style={{ width: 70, height: 52 }} />
           </View>
         ) : null}
 
-        <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 12, backgroundColor: c.paper2 }}>
+        <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, backgroundColor: c.paper2 }}>
           {(
             [
               ['price', 'Price tag'],
@@ -196,9 +196,9 @@ export default function ScanScreen() {
                 setMessage(null)
                 handled.current = false
               }}
-              style={{ flex: 1, height: 40, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: mode === m ? '#fff' : 'transparent' }}
+              style={{ flex: 1, height: 42, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: mode === m ? c.ink : 'transparent' }}
             >
-              <Text style={{ fontFamily: f.semi, fontSize: 14, color: mode === m ? c.ink : c.muted }}>{label}</Text>
+              <Text style={{ fontFamily: f.semi, fontSize: 14, color: mode === m ? '#fff' : c.muted }}>{label}</Text>
             </Pressable>
           ))}
         </View>
@@ -212,9 +212,9 @@ export default function ScanScreen() {
             accessibilityLabel={mode === 'qr' ? 'Scanning for a code' : 'Capture'}
             disabled={mode === 'qr' || busy || !permission?.granted}
             onPress={capture}
-            style={{ width: 72, height: 72, borderRadius: 36, borderWidth: 2, borderColor: c.ink, padding: 5, opacity: mode === 'qr' ? 0.35 : 1 }}
+            style={{ width: 76, height: 76, borderRadius: 38, borderWidth: 2, borderColor: c.ink, padding: 5, opacity: mode === 'qr' ? 0.35 : 1 }}
           >
-            <View style={{ flex: 1, borderRadius: 31, backgroundColor: c.orange, alignItems: 'center', justifyContent: 'center' }}>{busy ? <ActivityIndicator color={c.ink} /> : null}</View>
+            <View style={{ flex: 1, borderRadius: 33, backgroundColor: c.orange, alignItems: 'center', justifyContent: 'center' }}>{busy ? <ActivityIndicator color={c.ink} /> : null}</View>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Goals" onPress={() => router.navigate('/goals')} style={side}>
             <Ionicons name="disc-outline" size={20} color={c.ink} />
@@ -226,5 +226,5 @@ export default function ScanScreen() {
   )
 }
 
-const pill = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6, height: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: 'rgba(18,18,18,0.6)' }
-const side = { width: 48, height: 48, borderRadius: 12, borderWidth: 1, borderColor: c.border, alignItems: 'center' as const, justifyContent: 'center' as const }
+const pill = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.22)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)' }
+const side = { width: 50, height: 50, borderRadius: 25, backgroundColor: c.paper2, alignItems: 'center' as const, justifyContent: 'center' as const }

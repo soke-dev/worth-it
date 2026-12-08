@@ -2,6 +2,7 @@ import '../global.css'
 
 import { GeistMono_400Regular, GeistMono_500Medium, GeistMono_600SemiBold } from '@expo-google-fonts/geist-mono'
 import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold } from '@expo-google-fonts/geist'
+import { InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createSolanaMainnet, MobileWalletProvider } from '@wallet-ui/react-native-kit'
 import { useFonts } from 'expo-font'
@@ -22,7 +23,7 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, sta
 const cluster = createSolanaMainnet({ label: 'Mainnet', url: 'https://api.mainnet-beta.solana.com' })
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, GeistMono_400Regular, GeistMono_500Medium, GeistMono_600SemiBold })
+  const [loaded] = useFonts({ InstrumentSerif_400Regular_Italic, Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, GeistMono_400Regular, GeistMono_500Medium, GeistMono_600SemiBold })
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync().catch(() => {})
   }, [loaded])

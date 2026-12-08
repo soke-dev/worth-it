@@ -7,14 +7,32 @@ import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { api, type Goal } from '@/lib/api'
 import { amount as fmtAmount, money } from '@/lib/format'
-import { Attribution, Bar, Button, Kicker, Mono, Notice, T } from '@/ui/kit'
+import { Attribution, Bar, Button, Card, Notice, Serif, T, TokenLogo } from '@/ui/kit'
 import { c, f } from '@/ui/theme'
+
+const ICON: [RegExp, keyof typeof Ionicons.glyphMap][] = [
+  [/laptop|macbook|computer/i, 'laptop-outline'],
+  [/rent|house|home|apartment/i, 'home-outline'],
+  [/phone|iphone|samsung|pixel/i, 'phone-portrait-outline'],
+  [/air ?pods|headphone|earbud|speaker/i, 'headset-outline'],
+  [/school|fees|tuition/i, 'school-outline'],
+  [/car|bike|travel|flight|ticket/i, 'airplane-outline'],
+]
+const iconFor = (name: string) => ICON.find(([re]) => re.test(name))?.[1] ?? 'pricetag-outline'
+
+function GoalIcon({ name }: { name: string }) {
+  return (
+    <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={iconFor(name)} size={22} color={c.orange} />
+    </View>
+  )
+}
 
 export default function GoalsScreen() {
   const q = useQuery({ queryKey: ['goals'], queryFn: () => api<Goal[]>('/goals') })
   useFocusEffect(
     useCallback(() => {
-      q.refetch()
+      void q.refetch()
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),
   )
@@ -30,82 +48,85 @@ export default function GoalsScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-          <View style={{ gap: 4 }}>
-            <Kicker>Set aside · {setAside.toFixed(2)} USDC</Kicker>
-            <T v="h1">Goals</T>
-          </View>
-          <Pressable accessibilityRole="button" onPress={() => router.navigate({ pathname: '/scan', params: { mode: 'price' } })} style={{ height: 40, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1.5, borderColor: c.ink, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Ionicons name="add" size={18} color={c.ink} />
-            <Text style={{ fontFamily: f.semi, fontSize: 14, color: c.ink }}>New</Text>
+      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 130, gap: 12 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ fontFamily: f.semi, fontSize: 34, letterSpacing: -1.6, color: c.ink }}>
+            Your <Serif size={38}>goals</Serif>
+          </Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="New goal" onPress={() => router.navigate({ pathname: '/scan', params: { mode: 'price' } })} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="add" size={22} color="#fff" />
           </Pressable>
         </View>
+        <T v="small" style={{ fontSize: 14, marginTop: -6 }}>
+          {setAside.toFixed(2)} USDC set aside
+        </T>
 
         {q.error ? <Notice text={(q.error as Error).message} tone="error" /> : null}
         {q.data && !goals.length ? (
-          <View style={{ padding: 20, borderRadius: 14, borderWidth: 1, borderColor: c.line, backgroundColor: '#fff', gap: 10 }}>
-            <T v="label" style={{ fontSize: 16 }}>
+          <Card style={{ padding: 22, gap: 12, alignItems: 'flex-start' }}>
+            <GoalIcon name="" />
+            <T v="label" style={{ fontSize: 17 }}>
               No goals yet
             </T>
             <T v="small">Scan a price tag, then tap "Save for it". We'll tell you the moment your wallet covers it.</T>
-            <Button title="Scan a price tag" icon="scan-outline" onPress={() => router.navigate('/scan')} />
-          </View>
+            <Button title="Scan a price tag" icon="scan-outline" style={{ alignSelf: 'stretch' }} onPress={() => router.navigate('/scan')} />
+          </Card>
         ) : null}
 
         {ready.map((g) => (
-          <View key={g.id} style={{ backgroundColor: '#fff', borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: c.line }}>
-            <View style={{ height: 6, backgroundColor: c.orange }} />
-            <View style={{ padding: 16, gap: 12 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <T v="label" style={{ fontSize: 16 }}>
-                  {g.name}
-                </T>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: c.okBg }}>
-                  <Ionicons name="checkmark" size={12} color="#17452A" />
-                  <Text style={{ fontFamily: f.semi, fontSize: 12, color: '#17452A' }}>Wallet covers it</Text>
+          <View key={g.id} style={{ borderRadius: 24, backgroundColor: c.ink, padding: 18, gap: 12 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ fontFamily: f.semi, fontSize: 17, color: '#fff' }}>{g.name}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.14)' }}>
+                <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#6FD08F' }} />
+                <Text style={{ fontFamily: f.semi, fontSize: 12, color: '#fff' }}>Wallet covers it</Text>
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <Text style={{ fontFamily: f.semi, fontSize: 30, letterSpacing: -1.3, color: '#fff' }}>{money(g.price, g.currency)}</Text>
+              {g.best ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <TokenLogo symbol={g.best.symbol} size={18} />
+                  <Text style={{ fontFamily: f.regular, fontSize: 13, color: '#CFCBC0' }}>
+                    {fmtAmount(g.best.needed)} {g.best.symbol} today
+                  </Text>
                 </View>
-              </View>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <Mono size={26} weight="semi">
-                  {money(g.price, g.currency)}
-                </Mono>
-                {g.best ? (
-                  <Mono size={13} color={c.muted}>
-                    = {fmtAmount(g.best.needed)} {g.best.symbol} today
-                  </Mono>
-                ) : null}
-              </View>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Button title="Pay now" style={{ flex: 1, height: 44 }} onPress={() => router.navigate({ pathname: '/scan', params: { mode: 'qr', amount: String(g.price), currency: g.currency, label: g.name } })} />
-                <Button title="Keep saving" kind="outline" style={{ height: 44 }} onPress={() => router.push({ pathname: '/save', params: { goalId: g.id } })} />
-              </View>
+              ) : null}
+            </View>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Button title="Pay now" kind="light" style={{ flex: 1, height: 52 }} onPress={() => router.navigate({ pathname: '/scan', params: { mode: 'qr', amount: String(g.price), currency: g.currency, label: g.name } })} />
+              <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/save', params: { goalId: g.id } })} style={{ height: 52, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', justifyContent: 'center' }}>
+                <Text style={{ fontFamily: f.semi, fontSize: 14, color: '#fff' }}>Keep saving</Text>
+              </Pressable>
             </View>
           </View>
         ))}
 
-        {saving.length ? (
-          <View style={{ backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }}>
-            {saving.map((g, i) => (
-              <Pressable key={g.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/save', params: { goalId: g.id } })} style={{ padding: 14, gap: 8, borderTopWidth: i ? 1 : 0, borderTopColor: c.line2 }}>
+        {saving.map((g) => (
+          <Pressable key={g.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/save', params: { goalId: g.id } })}>
+            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
+              <GoalIcon name={g.name} />
+              <View style={{ flex: 1, gap: 7 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <T v="label" style={{ fontSize: 15 }}>
                     {g.name}
                   </T>
-                  <Mono weight="semi">{Math.round(g.pct)}%</Mono>
+                  <Text style={{ fontFamily: f.semi, fontSize: 15, color: c.ink }}>{Math.round(g.pct)}%</Text>
                 </View>
-                <Bar pct={g.pct} />
+                <Bar pct={g.pct} track="#E6E3DA" />
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Mono size={12} color={c.muted}>
+                  <T v="small" style={{ fontSize: 11 }}>
                     {money(g.price, g.currency)}
                     {g.best ? ` · ${fmtAmount(g.best.needed)} ${g.best.symbol}` : ''}
-                  </Mono>
-                  <Text style={{ fontFamily: f.regular, fontSize: 12, color: c.muted }}>Wallet at {Math.round(g.walletPct)}%</Text>
+                  </T>
+                  <T v="small" style={{ fontSize: 11 }}>
+                    Wallet at {Math.round(g.walletPct)}%
+                  </T>
                 </View>
-              </Pressable>
-            ))}
-          </View>
-        ) : null}
+              </View>
+            </Card>
+          </Pressable>
+        ))}
         {goals.length ? <Attribution extra="today's prices" /> : null}
       </ScrollView>
     </SafeAreaView>

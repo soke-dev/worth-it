@@ -12,7 +12,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api-production-7c68dee0.up.railway.app"
       },
-      "node": "24.11.0"
+      "node": "24.11.0",
+      "channel": "preview"
     },
     "production": {
       "android": {
@@ -21,7 +22,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api-production-7c68dee0.up.railway.app"
       },
-      "node": "24.11.0"
+      "node": "24.11.0",
+      "channel": "production"
     }
   }
 }

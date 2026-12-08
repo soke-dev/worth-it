@@ -5,7 +5,7 @@ import { Pressable, Switch, Text, TextInput, View } from 'react-native'
 import { api, type Built, type Goal, type WalletData } from '@/lib/api'
 import { amount as fmtAmount, money } from '@/lib/format'
 import { useSession, walletErrorMessage } from '@/lib/session'
-import { Button, Card, Header, Kicker, Mono, Notice, Screen, T, Ticks } from '@/ui/kit'
+import { Button, Card, Header, Kicker, Mono, Notice, Screen, T, Ticks, TokenLogo } from '@/ui/kit'
 import { c, f } from '@/ui/theme'
 
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
@@ -61,7 +61,7 @@ export default function SaveScreen() {
 
   return (
     <Screen scroll>
-      <Header title="Save for it" />
+      <Header title="Save for" accent="it" />
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
           <View style={{ flex: 1, gap: 4 }}>
@@ -89,13 +89,13 @@ export default function SaveScreen() {
 
       <View style={{ gap: 8 }}>
         <T v="label">Put aside now</T>
-        <View style={{ flexDirection: 'row', alignItems: 'center', height: 58, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1.5, borderColor: c.ink, backgroundColor: '#fff', gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', height: 64, paddingHorizontal: 4, borderBottomWidth: 2, borderBottomColor: c.ink, gap: 10 }}>
           <TextInput
             accessibilityLabel="Amount to put aside"
             keyboardType="decimal-pad"
             value={String(put)}
             onChangeText={(v) => setPut(Number(v.replace(/[^\d.]/g, '')) || 0)}
-            style={{ flex: 1, fontFamily: f.monoSemi, fontSize: 24, color: c.ink }}
+            style={{ flex: 1, fontFamily: f.semi, fontSize: 40, letterSpacing: -1.8, color: c.ink }}
           />
           <Mono size={12} color={c.muted}>
             {currency}
@@ -103,7 +103,7 @@ export default function SaveScreen() {
         </View>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {chips.map((v) => (
-            <Pressable key={v} accessibilityRole="button" accessibilityState={{ selected: v === put }} onPress={() => setPut(v)} style={{ flex: 1, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: v === put ? c.ink : c.line, backgroundColor: v === put ? c.ink : '#fff' }}>
+            <Pressable key={v} accessibilityRole="button" accessibilityState={{ selected: v === put }} onPress={() => setPut(v)} style={{ flex: 1, height: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: v === put ? c.ink : c.border, backgroundColor: v === put ? c.ink : '#fff' }}>
               <Mono size={12} weight="semi" color={v === put ? '#fff' : c.ink}>
                 {money(v, currency).replace(/,000$/, 'k')}
               </Mono>
@@ -117,7 +117,8 @@ export default function SaveScreen() {
           <T v="small">Paid from</T>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {usable.slice(0, 4).map((t) => (
-              <Pressable key={t.mint} onPress={() => setMint(t.mint)} style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: chosen?.mint === t.mint ? c.ink : c.paper }}>
+              <Pressable key={t.mint} onPress={() => setMint(t.mint)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingLeft: 3, paddingRight: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: chosen?.mint === t.mint ? c.ink : '#fff' }}>
+                <TokenLogo symbol={t.symbol} size={20} />
                 <Text style={{ fontFamily: f.semi, fontSize: 12, color: chosen?.mint === t.mint ? '#fff' : c.muted }}>{t.symbol}</Text>
               </Pressable>
             ))}
@@ -126,10 +127,10 @@ export default function SaveScreen() {
         {!existing ? (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.line2 }}>
             <T v="small">Repeat</T>
-            <View style={{ flexDirection: 'row', gap: 4, padding: 3, borderRadius: 8, backgroundColor: c.paper }}>
+            <View style={{ flexDirection: 'row', gap: 4, padding: 3, borderRadius: 999, backgroundColor: '#fff' }}>
               {(['none', 'weekly', 'monthly'] as const).map((s) => (
-                <Pressable key={s} onPress={() => setSchedule(s)} style={{ paddingHorizontal: 10, height: 28, justifyContent: 'center', borderRadius: 6, backgroundColor: schedule === s ? '#fff' : 'transparent' }}>
-                  <Text style={{ fontFamily: f.semi, fontSize: 12, color: schedule === s ? c.ink : c.muted }}>{s === 'none' ? 'Once' : s[0].toUpperCase() + s.slice(1)}</Text>
+                <Pressable key={s} onPress={() => setSchedule(s)} style={{ paddingHorizontal: 12, height: 30, justifyContent: 'center', borderRadius: 999, backgroundColor: schedule === s ? c.ink : 'transparent' }}>
+                  <Text style={{ fontFamily: f.semi, fontSize: 12, color: schedule === s ? '#fff' : c.muted }}>{s === 'none' ? 'Once' : s[0].toUpperCase() + s.slice(1)}</Text>
                 </Pressable>
               ))}
             </View>
@@ -139,7 +140,7 @@ export default function SaveScreen() {
           <T v="small" style={{ color: c.ink }}>
             Tell me when my wallet covers it
           </T>
-          <Switch value={alert} onValueChange={setAlert} trackColor={{ true: c.ink }} accessibilityLabel="Alert when covered" />
+          <Switch value={alert} onValueChange={setAlert} trackColor={{ true: c.ink }} thumbColor={c.orange} accessibilityLabel="Alert when covered" />
         </View>
       </Card>
 
@@ -160,7 +161,7 @@ export default function SaveScreen() {
         {chosen && chosen.mint !== USDC ? <T v="small">We swap {chosen.symbol} to USDC so the amount stops moving. Network fee paid by Worth It.</T> : null}
       </View>
       {error ? <Notice text={error} tone="error" /> : null}
-      <Button title={put > 0 ? `Put aside ${money(put, currency)}${chosen ? ` from ${chosen.symbol}` : ''}` : 'Create goal'} onPress={confirm} loading={busy} style={{ marginTop: 'auto', height: 56 }} />
+      <Button title={put > 0 ? `Put aside ${money(put, currency)}` : 'Create goal'} icon="wallet-outline" onPress={confirm} loading={busy} style={{ marginTop: 'auto' }} />
       {chosen && put > 0 && (chosen.valueFiat ?? 0) < put ? <T v="small">You have {fmtAmount(chosen.amount)} {chosen.symbol}, about {money(chosen.valueFiat ?? 0, currency)}.</T> : null}
     </Screen>
   )

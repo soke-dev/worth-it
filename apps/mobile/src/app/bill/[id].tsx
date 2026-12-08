@@ -34,15 +34,15 @@ export default function BillScreen() {
 
   return (
     <Screen scroll>
-      <Header title={bill.isPayer ? 'Split the bill' : 'Your share'} subtitle={`${bill.merchant ?? 'Bill'} · ${money(bill.total, bill.currency)}`} />
+      <Header title={bill.isPayer ? 'Split the' : 'Your'} accent={bill.isPayer ? 'bill' : 'share'} subtitle={`${bill.merchant ?? 'Bill'} · ${money(bill.total, bill.currency)}`} />
 
       {bill.isPayer ? (
-        <View style={{ alignItems: 'center', gap: 10, padding: 16, backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: c.line }}>
+        <View style={{ alignItems: 'center', gap: 12, padding: 20, backgroundColor: c.card, borderRadius: 24 }}>
           <QRCode value={link} size={180} color={c.ink} backgroundColor="#fff" />
           <T v="small" style={{ textAlign: 'center' }}>
             Friends scan this in Worth It (Scan → Pay QR), tap what they had, and pay in any token. You get USDC.
           </T>
-          <Button title="Share link" kind="outline" icon="share-outline" style={{ alignSelf: 'stretch' }} onPress={() => Share.share({ message: `Pay your share in Worth It: ${link}` })} />
+          <Button title="Share link" kind="outline" icon="share-social-outline" style={{ alignSelf: 'stretch' }} onPress={() => Share.share({ message: `Pay your share in Worth It: ${link}` })} />
           <Mono size={12} color={c.muted}>
             PAID BACK {money(paidBack, bill.currency)} OF {money(bill.subtotal, bill.currency)}
           </Mono>
@@ -51,7 +51,7 @@ export default function BillScreen() {
         <T v="small">Tap the items you had. Then pay {short(bill.payer)} in any token; they receive USDC and Worth It pays the network fee.</T>
       )}
 
-      <View style={{ backgroundColor: '#fff', padding: 14, borderRadius: 4 }}>
+      <View style={{ backgroundColor: c.card, padding: 16, borderRadius: 24 }}>
         {bill.lines.map((l) => {
           const free = !l.claimedBy
           const canTap = !bill.isPayer && !l.paid && (free || l.mine)
@@ -92,7 +92,7 @@ export default function BillScreen() {
       {!bill.isPayer ? (
         <View style={{ marginTop: 'auto', gap: 6 }}>
           <Kicker>You owe {money(myTotal, bill.currency)}</Kicker>
-          <Button title={myTotal > 0 ? `Pay ${money(myTotal, bill.currency)}` : 'Tap what you had'} disabled={myTotal <= 0} style={{ height: 56 }} onPress={() => router.push({ pathname: '/pay', params: { kind: 'split', billId: bill.id, label: bill.merchant ?? 'Split', amount: String(myTotal), currency: bill.currency } })} />
+          <Button title={myTotal > 0 ? `Pay ${money(myTotal, bill.currency)}` : 'Tap what you had'} disabled={myTotal <= 0} icon="send-outline" onPress={() => router.push({ pathname: '/pay', params: { kind: 'split', billId: bill.id, label: bill.merchant ?? 'Split', amount: String(myTotal), currency: bill.currency } })} />
         </View>
       ) : null}
     </Screen>

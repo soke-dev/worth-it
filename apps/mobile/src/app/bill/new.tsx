@@ -45,9 +45,9 @@ export default function NewBillScreen() {
   const input = { fontFamily: f.mono, fontSize: 13, color: c.ink, paddingVertical: 6 }
   return (
     <Screen scroll>
-      <Header title="Check the receipt" subtitle="Fix anything the camera misread" />
-      <TextInput value={merchant} onChangeText={setMerchant} placeholder="Where? e.g. Bukka Hut, Lekki" placeholderTextColor={c.faint} style={{ height: 48, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: '#fff', paddingHorizontal: 14, fontFamily: f.semi, fontSize: 15, color: c.ink }} />
-      <View style={{ backgroundColor: '#fff', padding: 14, borderRadius: 4, gap: 2 }}>
+      <Header title="Check the" accent="receipt" subtitle="Fix anything the camera misread" />
+      <TextInput value={merchant} onChangeText={setMerchant} placeholder="Where? e.g. Bukka Hut, Lekki" placeholderTextColor={c.faint} style={{ height: 52, borderRadius: 999, backgroundColor: c.card, paddingHorizontal: 18, fontFamily: f.semi, fontSize: 15, color: c.ink }} />
+      <View style={{ backgroundColor: c.card, padding: 16, borderRadius: 24, gap: 2 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 6, borderBottomWidth: 1, borderStyle: 'dashed', borderBottomColor: c.border }}>
           <Kicker>Item</Kicker>
           <Kicker>{currency}</Kicker>
@@ -79,7 +79,7 @@ export default function NewBillScreen() {
       </View>
       <T v="small">Tax is shared in proportion to what each person had.</T>
       {error ? <Notice text={error} tone="error" /> : null}
-      <Button title="Create split and show code" onPress={create} loading={busy} style={{ marginTop: 'auto', height: 56 }} />
+      <Button title="Create split and show code" icon="qr-code-outline" onPress={create} loading={busy} style={{ marginTop: 'auto' }} />
     </Screen>
   )
 }

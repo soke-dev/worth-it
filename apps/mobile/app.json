@@ -61,7 +61,9 @@
         {
           "color": "#FF5B1F"
         }
-      ]
+      ],
+      "expo-image",
+      "expo-updates"
     ],
     "scheme": "worthit",
     "slug": "worth-it",
@@ -81,6 +83,14 @@
       "eas": {
         "projectId": "dbab0034-b4a5-471d-b7a6-b0260c5f934f"
       }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/dbab0034-b4a5-471d-b7a6-b0260c5f934f",
+      "fallbackToCacheTimeout": 0,
+      "checkAutomatically": "ON_LOAD"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }
