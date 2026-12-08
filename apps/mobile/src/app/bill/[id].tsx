@@ -23,6 +23,8 @@ export default function BillScreen() {
   const myShare = mine.reduce((s, l) => s + l.amount, 0)
   const myTotal = myShare + (bill.subtotal > 0 ? (bill.tax * myShare) / bill.subtotal : 0)
   const paidBack = bill.lines.filter((l) => l.paid && l.claimedBy !== bill.payer).reduce((s, l) => s + l.amount, 0)
+  // What friends owe you: everything except the items you marked as yours.
+  const owedBack = bill.subtotal - bill.lines.filter((l) => l.claimedBy === bill.payer).reduce((s, l) => s + l.amount, 0)
 
   async function toggle(lineId: string, release: boolean) {
     setError(null)
@@ -42,11 +44,11 @@ export default function BillScreen() {
         <View style={{ alignItems: 'center', gap: 12, padding: 20, backgroundColor: c.card, borderRadius: 24 }}>
           <QRCode value={link} size={180} color={c.ink} backgroundColor="#fff" />
           <T v="small" style={{ textAlign: 'center' }}>
-            Friends scan this in Worth It (Scan → Pay QR), tap what they had, and pay in any token. You get USDC.
+            Tap your own items first. Then friends scan this or open the link, tap what they had, and pay in any token. You get USDC.
           </T>
           <Button title="Share link" kind="outline" icon="share-social-outline" style={{ alignSelf: 'stretch' }} onPress={() => Share.share({ message: `Split the bill${bill.merchant ? ` at ${bill.merchant}` : ''}: tap what you had and pay your share in Worth It.\n${link}` })} />
           <Mono size={12} color={c.muted}>
-            PAID BACK {money(paidBack, bill.currency)} OF {money(bill.subtotal, bill.currency)}
+            PAID BACK {money(paidBack, bill.currency)} OF {money(owedBack, bill.currency)}
           </Mono>
         </View>
       ) : (
@@ -56,8 +58,9 @@ export default function BillScreen() {
       <View style={{ backgroundColor: c.card, padding: 16, borderRadius: 24 }}>
         {bill.lines.map((l) => {
           const free = !l.claimedBy
-          const canTap = !bill.isPayer && !l.paid && (free || l.mine)
-          const who = l.paid ? (l.claimedBy === bill.payer ? 'Payer' : `Paid · ${short(l.claimedBy)}`) : l.mine ? 'You' : l.claimedBy ? `Claimed · ${short(l.claimedBy)}` : bill.isPayer ? 'Nobody yet' : 'Tap to claim'
+          // You paid the whole bill, so your own items need no payment: tapping marks them as yours.
+          const canTap = bill.isPayer ? free || l.mine : !l.paid && (free || l.mine)
+          const who = l.paid ? (l.claimedBy === bill.payer ? (bill.isPayer ? 'You · already paid' : 'Payer') : `Paid · ${short(l.claimedBy)}`) : l.mine ? 'You' : l.claimedBy ? `Claimed · ${short(l.claimedBy)}` : bill.isPayer ? 'Tap if you had it' : 'Tap to claim'
           return (
             <Pressable
               key={l.id}
