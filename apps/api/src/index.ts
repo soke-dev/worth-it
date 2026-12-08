@@ -36,7 +36,15 @@ if (existsSync(adminDist)) {
   server.get('/admin/*', serveStatic({ root, path: 'index.html' }))
   server.get('/admin', (c) => c.redirect('/admin/'))
 }
-server.get('/', (c) => c.redirect(existsSync(adminDist) ? '/admin/' : '/health'))
+// The public landing page lives in apps/web (plain HTML, no build step).
+const webDir = fileURLToPath(new URL('../../web', import.meta.url))
+if (existsSync(webDir)) {
+  const root = webDir.replace(/\\/g, '/')
+  server.use('/static/*', serveStatic({ root }))
+  server.get('/', serveStatic({ root, path: 'index.html' }))
+} else {
+  server.get('/', (c) => c.redirect(existsSync(adminDist) ? '/admin/' : '/health'))
+}
 
 await migrate()
 if (hasDb()) {
