@@ -124,6 +124,11 @@ export type Payment = {
   payout?: Payout | null
 }
 
+/** A row of the Wallet tab's activity list. */
+export type PaymentSummary = Pick<Payment, 'id' | 'kind' | 'label' | 'local_amount' | 'currency' | 'pay_symbol' | 'pay_amount' | 'usdc_amount' | 'status' | 'signature' | 'created_at'> & {
+  payout_status: Payout['status'] | null
+}
+
 export type Payout = {
   status: 'waiting' | 'pending' | 'sent' | 'failed'
   bank_name: string

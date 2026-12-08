@@ -367,8 +367,10 @@ app.post('/pay/submit', requireUser, async (c) => {
 })
 
 app.get('/payments', requireUser, async (c) => {
-  const rows = await db()`select id, kind, label, local_amount, currency, pay_symbol, pay_amount, usdc_amount, fee_usdc, fee_waived, route, status, signature, created_at
-    from payments where wallet = ${c.var.wallet} and status <> 'built' order by created_at desc limit 50`
+  const rows = await db()`select p.id, p.kind, p.label, p.local_amount, p.currency, p.pay_symbol, p.pay_amount, p.usdc_amount, p.fee_usdc, p.fee_waived, p.route, p.status, p.signature, p.created_at,
+      o.status as payout_status
+    from payments p left join payouts o on o.payment_id = p.id
+    where p.wallet = ${c.var.wallet} and p.status <> 'built' order by p.created_at desc limit 50`
   return c.json(rows)
 })
 
