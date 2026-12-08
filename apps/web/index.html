@@ -4,9 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Worth It: every price tag, in your crypto</title>
-<meta name="description" content="Point your camera at any price tag and see what it costs in your Solana tokens. Pay, save or split it on the spot. Built for Seeker, powered by CoinGecko." />
+<meta name="description" content="Point your camera at any price and see what it really costs in your crypto. Pay any shop with any token, even shops that only take bank transfers. Save for it, or split the bill. Gasless on Solana, powered by CoinGecko." />
 <meta property="og:title" content="Worth It: every price tag, in your crypto" />
-<meta property="og:description" content="Scan a price tag. See it in SOL, USDC or SKR. Pay, save or split it on the spot." />
+<meta property="og:description" content="Scan a price tag, see it in SOL, USDC or SKR, and pay any shop on the spot. Even the ones that only take transfers." />
 <meta property="og:image" content="https://worth-it.up.railway.app/static/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#ffffff" />
@@ -82,7 +82,7 @@ nav.top .links a:hover { color: var(--ink); }
 .stack span:first-child { margin-left: 0; }
 
 .obj { padding: 120px 0 60px; text-align: center; overflow: hidden; }
-.obj h2, .split h2, .final h2 { font-size: clamp(38px, 5vw, 66px); line-height: 1.02; letter-spacing: -.045em; font-weight: 600; margin: 0 0 16px; }
+.obj h2, .split h2, .final h2 { font-size: clamp(38px, 5vw, 66px); line-height: 1.02; letter-spacing: -.045em; font-weight: 600; margin: 0 0 16px; text-wrap: balance; }
 .obj p.sub, .split p.sub { font-size: 18px; color: var(--muted); line-height: 1.5; margin: 0 auto; max-width: 560px; }
 .scene { position: relative; height: 460px; margin-top: 40px; perspective: 1200px; }
 
@@ -178,13 +178,13 @@ nav.top .links a:hover { color: var(--ink); }
 .tech .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; flex-wrap: wrap; margin-bottom: 40px; }
 .tech h2 { font-size: clamp(36px, 4.4vw, 58px); letter-spacing: -.045em; line-height: 1.02; margin: 0; font-weight: 600; max-width: 13ch; }
 .tech .head p { max-width: 460px; color: var(--muted); font-size: 17px; line-height: 1.5; margin: 0; }
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .tile { border-radius: 24px; background: var(--soft); padding: 26px; min-height: 250px; display: flex; flex-direction: column; gap: 12px; transition: transform .35s var(--ease), background .3s; }
 .tile:hover { transform: translateY(-4px); background: var(--soft2); }
 .tile .k { font: 500 12px var(--mono); letter-spacing: .06em; color: var(--muted); }
 .tile b { font-size: 21px; letter-spacing: -.025em; }
 .tile p { margin: 0; color: var(--ink2); line-height: 1.5; font-size: 15px; }
-.tile code { margin-top: auto; font: 500 12px var(--mono); color: var(--orange-ink); word-break: break-all; }
+.tile code { margin-top: auto; font: 500 12px var(--mono); color: var(--orange-ink); overflow-wrap: anywhere; }
 .tile.dark { background: var(--ink); color: #fff; }
 .tile.dark p { color: #cfcbc0; }
 .tile.dark .k { color: #9f9b91; }
@@ -205,10 +205,30 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: cent
 footer .r { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
 footer a { color: var(--ink2); }
 
+.rcpt { background: #fff; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; box-shadow: 0 20px 40px -26px rgba(0, 0, 0, .3); }
+.rh2 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.rh2 b { font-size: 18px; }
+.rh2 small { font: 500 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.rl { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.rl span { font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl b { font: 600 14px var(--mono); text-align: right; min-width: 54px; }
+.rl i { font-style: normal; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--soft); color: var(--muted); white-space: nowrap; }
+.rl i.me { background: var(--orange); color: #121212; }
+.rl i.ok { background: var(--okbg); color: #17452a; }
+.rl i.open { background: #fff; border: 1px dashed #c9c5b9; }
+.rbar { height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; margin-top: 12px; }
+.rbar span { display: block; height: 100%; background: var(--ink); }
+.rfoot { display: flex; justify-content: space-between; font: 500 12px var(--mono); color: var(--muted); margin-top: 8px; }
+.bubble { align-self: flex-end; max-width: 310px; background: #dcf8c6; border-radius: 18px 18px 4px 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.4; color: #121212; box-shadow: 0 16px 30px -22px rgba(0, 0, 0, .4); }
+.bubble small { font-size: 11px; color: #3d5b3a; }
+.bubble u { color: #0b5f96; overflow-wrap: anywhere; }
+@media (max-width: 980px) { #split .goalcard { order: 2; } }
+@media (max-width: 640px) { .rl i { padding: 3px 7px; font-size: 11px; } .bubble { max-width: 100%; } }
 @media (max-width: 980px) {
   .calc, .split .grid { grid-template-columns: 1fr; }
   .calc .left { min-height: 420px; }
   .tiles { grid-template-columns: 1fr 1fr; }
+  .tile.dark { grid-column: span 2; }
   .g1 { left: 4%; } .g2 { right: 4%; } .g3 { right: 4%; }
 }
 @media (max-width: 640px) {
@@ -216,6 +236,7 @@ footer a { color: var(--ink2); }
   .glass .chip { font-size: 15px; } .glass .chip i { width: 30px; height: 30px; }
   .g1 { top: auto; bottom: 26%; } .g2 { top: 8%; }
   .tiles { grid-template-columns: 1fr; }
+  .tile.dark { grid-column: auto; }
   .scene { height: 360px; } .tag3d { transform: scale(.8); }
   .calc .left, .goalcard { padding: 26px; }
 }
@@ -330,7 +351,7 @@ footer a { color: var(--ink2); }
       <circle cx="60" cy="50" r="12.5" fill="none" stroke="#FF5B1F" stroke-width="4.5" />
     </g></g>
   </symbol>
-  <symbol id="ill-camera" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M12 18h5l2-3h10l2 3h5v15H12z" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="25" r="5" fill="#FF5B1F" stroke="#121212" stroke-width="2.2"/></symbol><symbol id="ill-coins" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><circle cx="20" cy="22" r="8" fill="#FF5B1F" stroke="#121212" stroke-width="2.2"/><circle cx="29" cy="27" r="8" fill="#fff" stroke="#121212" stroke-width="2.2"/><path d="M29 23v8M26.5 25h4" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-calendar" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><rect x="12" y="14" width="24" height="21" rx="3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14h24v6H12z" fill="#FF5B1F" stroke="#121212" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 11v5M30 11v5M18 27h4M26 27h4" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-swap" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><circle cx="24" cy="24" r="12" fill="#FF5B1F"/><path d="M17 20h14l-4-4M31 28H17l4 4" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-phonecheck" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><rect x="15" y="10" width="15" height="27" rx="3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 33h5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="30" r="6" fill="#FF5B1F" stroke="#121212" stroke-width="2.2"/><path d="m28.5 30 1.8 1.8 3.2-3.4" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-gasless" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M14 35V14a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v21M12 35h17M27 19h3l3 3v8a2 2 0 0 0 4 0V18l-3-3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="15" width="7" height="6" rx="1" fill="#FF5B1F" stroke="#121212" stroke-width="2"/><path d="M11 38 37 10" stroke="#FF5B1F" stroke-width="3" stroke-linecap="round"/></symbol><symbol id="ill-tag" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M10 24 17 14h20v20H17z" fill="#FF5B1F" stroke="#121212" stroke-width="2.2" stroke-linejoin="round"/><circle cx="18" cy="24" r="2.5" fill="#fff" stroke="#121212" stroke-width="2"/><path d="M24 22h8M24 27h5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-wallet" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><rect x="11" y="16" width="26" height="19" rx="3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 20l17-7 3 5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 23h9v7h-9a3.5 3.5 0 0 1 0-7z" fill="#FF5B1F" stroke="#121212" stroke-width="2.2" stroke-linejoin="round"/></symbol><symbol id="ill-bell" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M16 30V22a8 8 0 0 1 16 0v8l2 3H14z" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 36a3 3 0 0 0 6 0" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="15" r="4.5" fill="#FF5B1F" stroke="#121212" stroke-width="2"/></symbol><symbol id="ill-shop" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="12" fill="#121212"/><path d="M10 19h28l-3-7H13z" fill="#FF5B1F"/><path d="M15 12l-2 7M21 12l-1 7M27 12l1 7M33 12l2 7" stroke="#121212" stroke-width="1.6"/><path d="M12 22v14h24V22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><rect x="21" y="27" width="6" height="9" fill="#fff"/></symbol>
+  <symbol id="ill-camera" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M12 18h5l2-3h10l2 3h5v15H12z" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="25" r="5" fill="#FF5B1F" stroke="#121212" stroke-width="2.2"/></symbol><symbol id="ill-coins" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><circle cx="20" cy="22" r="8" fill="#FF5B1F" stroke="#121212" stroke-width="2.2"/><circle cx="29" cy="27" r="8" fill="#fff" stroke="#121212" stroke-width="2.2"/><path d="M29 23v8M26.5 25h4" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-calendar" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><rect x="12" y="14" width="24" height="21" rx="3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14h24v6H12z" fill="#FF5B1F" stroke="#121212" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 11v5M30 11v5M18 27h4M26 27h4" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-swap" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><circle cx="24" cy="24" r="12" fill="#FF5B1F"/><path d="M17 20h14l-4-4M31 28H17l4 4" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-phonecheck" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><rect x="15" y="10" width="15" height="27" rx="3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 33h5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="30" r="6" fill="#FF5B1F" stroke="#121212" stroke-width="2.2"/><path d="m28.5 30 1.8 1.8 3.2-3.4" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-gasless" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M14 35V14a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v21M12 35h17M27 19h3l3 3v8a2 2 0 0 0 4 0V18l-3-3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="15" width="7" height="6" rx="1" fill="#FF5B1F" stroke="#121212" stroke-width="2"/><path d="M11 38 37 10" stroke="#FF5B1F" stroke-width="3" stroke-linecap="round"/></symbol><symbol id="ill-tag" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M10 24 17 14h20v20H17z" fill="#FF5B1F" stroke="#121212" stroke-width="2.2" stroke-linejoin="round"/><circle cx="18" cy="24" r="2.5" fill="#fff" stroke="#121212" stroke-width="2"/><path d="M24 22h8M24 27h5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="ill-wallet" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><rect x="11" y="16" width="26" height="19" rx="3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 20l17-7 3 5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 23h9v7h-9a3.5 3.5 0 0 1 0-7z" fill="#FF5B1F" stroke="#121212" stroke-width="2.2" stroke-linejoin="round"/></symbol><symbol id="ill-bell" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M16 30V22a8 8 0 0 1 16 0v8l2 3H14z" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 36a3 3 0 0 0 6 0" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="15" r="4.5" fill="#FF5B1F" stroke="#121212" stroke-width="2"/></symbol><symbol id="ill-bank" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fff" stroke="#dcd9cf"/><path d="M11 20h26L24 12z" fill="#FF5B1F" stroke="#121212" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 23v9M21 23v9M27 23v9M33 23v9M11 35h26" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round"/></symbol><symbol id="ill-shop" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="12" fill="#121212"/><path d="M10 19h28l-3-7H13z" fill="#FF5B1F"/><path d="M15 12l-2 7M21 12l-1 7M27 12l1 7M33 12l2 7" stroke="#121212" stroke-width="1.6"/><path d="M12 22v14h24V22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><rect x="21" y="27" width="6" height="9" fill="#fff"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" /></symbol>
   <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z" /></symbol>
@@ -343,6 +364,7 @@ footer a { color: var(--ink2); }
       <a href="#prices">Live prices</a>
       <a href="#pay">Pay</a>
       <a href="#save">Save</a>
+      <a href="#split">Split</a>
       <a href="#demo">Demo</a>
       <a data-link="github" href="#">GitHub</a>
     </div>
@@ -353,7 +375,7 @@ footer a { color: var(--ink2); }
 <header class="hero" id="top">
   <div class="wrap">
     <h1 class="reveal">Every price tag, in your <em class="s">crypto.</em></h1>
-    <p class="lead reveal d1">Point your camera at anything for sale. See what it costs in SOL, USDC or SKR, whether your wallet covers it, and pay, save or split it on the spot.</p>
+    <p class="lead reveal d1">Point your camera at anything for sale. See what it costs in SOL, USDC or SKR, whether your wallet covers it, and pay on the spot, even at shops that only take bank transfers.</p>
     <div class="ctas two reveal d2">
       <a class="pill solid" data-link="apk" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF5B1F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Get the app</a>
       <a class="pill line" data-link="github" href="#"><svg width="20" height="20"><use href="#gh" /></svg>GitHub</a>
@@ -392,7 +414,7 @@ footer a { color: var(--ink2); }
 
 <section class="statement">
   <div class="wrap">
-    <p id="statement">Crypto prices mean nothing until you're standing in front of something you want. Worth It reads the tag in naira, dollars or pounds and shows what it costs in your own tokens, and what it cost last month. Pay any shop with any token. Save for it. Split the bill. Gasless, every time.</p>
+    <p id="statement">Crypto prices mean nothing until you're standing in front of something you want. The tag says ₦450,000. Is that two SOL, or twenty? Worth It tells you before you reach the till, then lets you pay with whatever you hold, even if the shop only takes a transfer. No gas, no mental maths, no awkward wait.</p>
     <div class="works reveal">
       <span>Works with</span>
       <div class="stack">
@@ -478,9 +500,10 @@ footer a { color: var(--ink2); }
     </div>
     <div class="copy reveal d1">
       <h2>Pay <em class="s">any</em> shop.</h2>
-      <p class="sub">Scan the shop's Solana Pay code and pay with whatever you hold. The shop receives USDC in the same transaction.</p>
+      <p class="sub">Scan the shop's Solana Pay code, or just the account number on their wall. Pay with whatever you hold. They get USDC, or plain naira in their bank.</p>
       <ul>
         <li><svg class="ill" aria-hidden="true"><use href="#ill-swap" /></svg><span><b>Any token in, USDC out.</b> Jupiter swaps your SOL or SKR into the exact amount the shop asked for.</span></li>
+        <li><svg class="ill" aria-hidden="true"><use href="#ill-bank" /></svg><span><b>Shops that don't take crypto.</b> Scan their "pay by transfer" sign. Money Moves sends them an ordinary naira transfer, so they need no wallet and no app.</span></li>
         <li><svg class="ill" aria-hidden="true"><use href="#ill-phonecheck" /></svg><span><b>One approval.</b> Your wallet opens once through Mobile Wallet Adapter. Your keys never leave it.</span></li>
         <li><svg class="ill" aria-hidden="true"><use href="#ill-gasless" /></svg><span><b>Gasless.</b> No SOL needed for network fees. Seeker Genesis holders pay no Worth It fee either.</span></li>
       </ul>
@@ -491,17 +514,17 @@ footer a { color: var(--ink2); }
 <section class="split" id="save">
   <div class="wrap grid">
     <div class="copy reveal">
-      <h2>Save for it. <em class="s">We'll</em> tell you when.</h2>
-      <p class="sub">Not today? Put some aside in USDC so the price stops moving, and Worth It watches your wallet for you.</p>
+      <h2>Save for it. <em class="s">Watch</em> it fill up.</h2>
+      <p class="sub">Not today? Put some aside in USDC so the price stops moving. Every time you open Worth It, you see how close you are.</p>
       <ul>
         <li><svg class="ill" aria-hidden="true"><use href="#ill-tag" /></svg><span><b>Goals from a scan.</b> Tap "Save for it" on any price and it becomes a goal.</span></li>
         <li><svg class="ill" aria-hidden="true"><use href="#ill-wallet" /></svg><span><b>Your money stays yours.</b> Savings stay in your own wallet. No custody, no lockups.</span></li>
-        <li><svg class="ill" aria-hidden="true"><use href="#ill-bell" /></svg><span><b>"Your wallet covers it."</b> A push the moment your tokens are worth enough, with one tap to pay.</span></li>
+        <li><svg class="ill" aria-hidden="true"><use href="#ill-bell" /></svg><span><b>Pay the moment it's yours.</b> When your wallet covers the price, the goal says so, with one tap to pay.</span></li>
       </ul>
     </div>
     <div class="goalcard reveal d1" id="goalcard">
       <div class="notif">
-        <span class="h"><svg width="16" height="16"><use href="#mark" /></svg><b>Worth It</b> · now</span>
+        <span class="h"><svg width="16" height="16"><use href="#mark" /></svg><b>Goals</b> · in the app</span>
         <span class="t">Your wallet covers AirPods</span>
         <span style="font-size:14px;color:var(--ink2)">₦380,000 is <span id="airSol">4.70</span> SOL today.</span>
         <div class="acts"><span>Pay now</span><span>Later</span></div>
@@ -515,6 +538,33 @@ footer a { color: var(--ink2); }
   </div>
 </section>
 
+<section class="split" id="split">
+  <div class="wrap grid">
+    <div class="goalcard reveal" aria-hidden="true">
+      <div class="rcpt">
+        <div class="rh2"><b>Mama's Kitchen</b><small>₦46,225 · TABLE OF 4</small></div>
+        <div class="rl"><span>Jollof rice x2</span><i class="me">You</i><b>9,000</b></div>
+        <div class="rl"><span>Suya platter</span><i class="ok">Ada · paid</i><b>12,500</b></div>
+        <div class="rl"><span>Chapman x3</span><i class="ok">Tobi · paid</i><b>7,500</b></div>
+        <div class="rl"><span>Asun</span><i>Kemi · claimed</i><b>6,000</b></div>
+        <div class="rl"><span>Small chops</span><i class="open">Open</i><b>8,000</b></div>
+        <div class="rbar"><span style="width:59%"></span></div>
+        <small class="rfoot"><span>PAID BACK ₦20,000</span><span>OF ₦34,000</span></small>
+      </div>
+      <div class="bubble"><small>You · WhatsApp</small><span>Split the bill at Mama's Kitchen: tap what you had and pay your share in Worth It.</span><u>worth-it.up.railway.app/bill/…</u></div>
+    </div>
+    <div class="copy reveal d1">
+      <h2>Split the bill. <em class="s">No</em> chasing.</h2>
+      <p class="sub">One person pays for the table. Worth It turns the receipt into a link, and everyone pays back their share in any token, straight to you.</p>
+      <ul>
+        <li><svg class="ill" aria-hidden="true"><use href="#ill-camera" /></svg><span><b>Scan the receipt.</b> Every line becomes an item, and VAT is shared fairly by what each person had.</span></li>
+        <li><svg class="ill" aria-hidden="true"><use href="#ill-phonecheck" /></svg><span><b>Share one link.</b> Send it on WhatsApp. It opens the bill in Worth It, or offers the download.</span></li>
+        <li><svg class="ill" aria-hidden="true"><use href="#ill-coins" /></svg><span><b>Paid back in USDC.</b> Friends tap what they ate and pay with what they hold. Nobody pays gas.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section class="tech">
   <div class="wrap">
     <div class="head reveal">
@@ -524,7 +574,8 @@ footer a { color: var(--ink2); }
     <div class="tiles">
       <div class="tile dark reveal"><span class="k">COINGECKO</span><b>Every number, attributed</b><p>Local fiat prices, onchain token prices, 30-day history, pool liquidity and holder data. Risky tokens never reach your pay list.</p><code>/simple/price · /onchain/…/token_price</code></div>
       <div class="tile reveal d1"><span class="k">WALLET</span><b>Mobile Wallet Adapter</b><p>Connect and sign in with one approval, verified on our server with a single-use nonce.</p><code>signIn · signTransactions</code></div>
-      <div class="tile reveal d2"><span class="k">PAYMENTS</span><b>Solana Pay + Jupiter</b><p>ExactOut swaps to USDC, with the shop's reference keys so their checkout sees it.</p><code>transferChecked + reference</code></div>
+      <div class="tile reveal d2"><span class="k">PAYMENTS</span><b>Solana Pay + Jupiter</b><p>ExactOut swaps to USDC, with the shop's reference keys so their checkout sees it.</p><code>transferChecked · reference</code></div>
+      <div class="tile reveal d3"><span class="k">PAYOUTS</span><b>Naira to any bank</b><p>Paying a shop that only takes transfers? The USDC settles to Worth It, and Money Moves sends the shop a normal naira transfer.</p><code>pay by transfer · Money Moves</code></div>
       <div class="tile reveal d3"><span class="k">SEEKER</span><b>Genesis perk and SKR</b><p>Genesis Token holders pay no fee. SKR is shown first and accepted everywhere.</p><code>@solana-mobile/skr-genesis-token</code></div>
     </div>
   </div>
