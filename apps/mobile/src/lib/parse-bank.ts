@@ -5,6 +5,7 @@ export type BankDetails = { bankName: string; accountNumber: string; accountName
 // Nigerian banks and fintechs shops commonly show on "pay by transfer" signs: [pattern, name we display].
 const BANKS: [RegExp, string][] = [
   [/moniepoint/i, 'Moniepoint MFB'],
+  [/\bnomba\b/i, 'Nomba'],
   [/\bopay\b|o-pay/i, 'OPay'],
   [/palm\s?pay/i, 'PalmPay'],
   [/\bkuda\b/i, 'Kuda'],
