@@ -10,7 +10,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api-production-7c68dee0.up.railway.app"
+        "EXPO_PUBLIC_API_URL": "https://worth-it.up.railway.app"
       },
       "node": "24.11.0",
       "channel": "preview"
@@ -20,7 +20,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api-production-7c68dee0.up.railway.app"
+        "EXPO_PUBLIC_API_URL": "https://worth-it.up.railway.app"
       },
       "node": "24.11.0",
       "channel": "production"

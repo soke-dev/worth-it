@@ -1,3 +1,4 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import { Image } from 'expo-image'
 import { Redirect } from 'expo-router'
 import { useState } from 'react'
@@ -52,6 +53,12 @@ export default function ConnectScreen() {
                 <TokenLogo symbol={s} size={26} />
               </View>
             ))}
+          </View>
+          <Text style={{ color: '#fff', fontFamily: f.semi, fontSize: 14 }}>Pay in any token</Text>
+        </Glass>
+        <Glass style={{ left: 14, top: 160 }}>
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+            <MaterialCommunityIcons name="gas-station-off" size={17} color={c.orange} />
           </View>
           <Text style={{ color: '#fff', fontFamily: f.semi, fontSize: 14 }}>Gasless</Text>
         </Glass>

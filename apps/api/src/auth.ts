@@ -16,6 +16,11 @@ export function issueNonce() {
   return { nonce, domain: config.SIWS_DOMAIN, issuedAt: new Date(now).toISOString() }
 }
 
+function decodeB64Text(bytes: Buffer) {
+  const text = bytes.toString('latin1').trim()
+  return /^[A-Za-z0-9+/_-]+={0,2}$/.test(text) ? Buffer.from(text, 'base64') : bytes
+}
+
 /** Verifies a Sign In With Solana result: the message must be ours, carry a fresh nonce, and be signed by the address. */
 export async function verifySignIn(input: { address: string; signedMessage: string; signature: string }) {
   let key: PublicKey
@@ -24,8 +29,11 @@ export async function verifySignIn(input: { address: string; signedMessage: stri
   } catch {
     fail(400, 'Invalid address')
   }
-  const message = Buffer.from(input.signedMessage, 'base64')
-  const signature = Buffer.from(input.signature, 'base64')
+  let message: Buffer = Buffer.from(input.signedMessage, 'base64')
+  let signature: Buffer = Buffer.from(input.signature, 'base64')
+  // Some wallet libraries hand back the wallet's base64 text as raw bytes instead of decoding it.
+  if (signature.length !== 64) signature = decodeB64Text(signature)
+  if (!message.includes(' wants you to sign in')) message = decodeB64Text(message)
   if (signature.length !== 64 || !nacl.sign.detached.verify(message, signature, key.toBytes())) fail(401, 'Signature does not match')
   const text = message.toString('utf8')
   if (!text.startsWith(`${config.SIWS_DOMAIN} wants you to sign in with your Solana account:`)) fail(401, 'Sign-in message is not for Worth It')

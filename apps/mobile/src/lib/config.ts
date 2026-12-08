@@ -1,6 +1,6 @@
 // Public address of our backend (no secrets). The fallback keeps OTA updates working
 // even when an update is exported without the .env file.
-const DEFAULT_API_URL = 'https://api-production-7c68dee0.up.railway.app'
+const DEFAULT_API_URL = 'https://worth-it.up.railway.app'
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL || DEFAULT_API_URL).replace(/\/$/, '')
 
 export const APP_IDENTITY = {

@@ -5,6 +5,14 @@ import { api, loadToken, saveToken, setUnauthorizedHandler, type User } from './
 import { fromBase64, toBase64 } from './b64'
 import { API_URL } from './config'
 
+const asciiOf = (b: Uint8Array) => String.fromCharCode(...b)
+/** Decodes bytes that are really base64 text, when `looksEncoded` says they are not the raw value. */
+function unwrapB64(b: Uint8Array, looksEncoded: (b: Uint8Array) => boolean) {
+  if (!looksEncoded(b)) return b
+  const text = asciiOf(b).trim()
+  return /^[A-Za-z0-9+/]+={0,2}$/.test(text) ? fromBase64(text) : b
+}
+
 type Session = {
   ready: boolean
   user: User | null
@@ -52,7 +60,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       try {
         // One wallet prompt: authorize Worth It and sign the sign-in message together (Mobile Wallet Adapter).
         const out = await wallet.signIn({ domain, statement, uri: API_URL, version: '1', chainId: 'solana:mainnet', nonce, issuedAt, expirationTime })
-        proof = { address: String(out.account.address), signedMessage: out.signedMessage, signature: out.signature }
+        // MWA returns these as base64 text; @wallet-ui turns that text into bytes without decoding it.
+        const signedMessage = unwrapB64(out.signedMessage, (b) => !asciiOf(b).includes(' wants you to sign in'))
+        const signature = unwrapB64(out.signature, (b) => b.length !== 64)
+        proof = { address: String(out.account.address), signedMessage, signature }
       } catch (e) {
         if (/cancel|declin|reject/i.test(String((e as Error)?.message ?? e))) throw e
         // Some wallets can't sign in during authorization: connect, then sign the same message on its own.
