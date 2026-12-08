@@ -205,12 +205,6 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: cent
 footer .r { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
 footer a { color: var(--ink2); }
 
-.dl { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; align-items: center; gap: 14px; padding: 10px 18px 10px 10px; border-radius: 22px; background: var(--ink); color: #fff; text-decoration: none; box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .55); transform: translateY(140%); transition: transform .6s var(--ease); }
-.dl.show { transform: none; }
-.dl img { width: 76px; height: 76px; border-radius: 12px; background: #fff; padding: 6px; }
-.dl b { display: block; font-size: 16px; line-height: 1.2; }
-.dl small { color: #b5b1a6; font-size: 12px; }
-
 @media (max-width: 980px) {
   .calc, .split .grid { grid-template-columns: 1fr; }
   .calc .left { min-height: 420px; }
@@ -223,7 +217,6 @@ footer a { color: var(--ink2); }
   .g1 { top: auto; bottom: 26%; } .g2 { top: 8%; }
   .tiles { grid-template-columns: 1fr; }
   .scene { height: 360px; } .tag3d { transform: scale(.8); }
-  .dl img { width: 56px; height: 56px; }
   .calc .left, .goalcard { padding: 26px; }
 }
 .demolink { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; font: 500 13px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink2); text-decoration: none; }
@@ -316,8 +309,6 @@ footer a { color: var(--ink2); }
   .tiles { grid-template-columns: minmax(0, 1fr); }
   .tile { min-height: 0; }
   .final .ctas .pill.solid, .final .ctas .pill.line { flex: 1 1 100%; justify-content: center; }
-  .dl { right: 12px; bottom: 12px; padding: 8px 14px 8px 8px; }
-  .dl img { width: 52px; height: 52px; }
   .wrap { width: calc(100% - 28px); }
 }
 
@@ -575,10 +566,6 @@ footer a { color: var(--ink2); }
   </div>
 </footer>
 
-<a class="dl" id="dl" data-link="apk" href="#" aria-label="Download Worth It for Android">
-  <img src="/static/qr-apk.svg" alt="" />
-  <span><b>Download<br />Worth It</b><small>Android · free</small></span>
-</a>
 
 <script>
 // Links: change these and every button on the page follows.
@@ -610,10 +597,7 @@ function fill() {
   words.forEach((w, i) => w.classList.toggle('lit', i < n))
 }
 
-// The floating download card appears after the hero
-const dl = document.getElementById('dl')
-function onScroll() { fill(); dl.classList.toggle('show', scrollY > innerHeight * 0.7) }
-addEventListener('scroll', onScroll, { passive: true }); onScroll()
+addEventListener('scroll', fill, { passive: true }); fill()
 
 // Goal ticks fill up when visible
 const ticks = document.getElementById('ticks')
