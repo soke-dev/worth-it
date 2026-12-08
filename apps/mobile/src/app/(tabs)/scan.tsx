@@ -167,6 +167,15 @@ export default function ScanScreen() {
             {mode === 'price' ? 'Point at a price tag and tap the button.' : mode === 'receipt' ? 'Fit the whole receipt in the frame.' : "Point at a Solana Pay or Split code, or tap to read the shop's bank details."}
           </T>
         )}
+        {mode === 'qr' ? (
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push({ pathname: '/bank', params: pendingAmount ? { amount: String(pendingAmount), label: params.label ?? '' } : {} })}
+            style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}
+          >
+            <Text style={{ fontFamily: f.semi, fontSize: 14, color: c.orangeInk }}>No code or sign? Type bank details</Text>
+          </Pressable>
+        ) : null}
 
         {manual ? (
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -213,12 +222,7 @@ export default function ScanScreen() {
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={mode === 'qr' ? 'Type bank details' : 'Type a price instead'}
-            onPress={() => (mode === 'qr' ? router.push({ pathname: '/bank', params: pendingAmount ? { amount: String(pendingAmount), label: params.label ?? '' } : {} }) : setManual((v) => !v))}
-            style={side}
-          >
+          <Pressable accessibilityRole="button" accessibilityLabel="Type a price instead" onPress={() => setManual((v) => !v)} style={side}>
             <Ionicons name="keypad-outline" size={20} color={c.ink} />
           </Pressable>
           <Pressable
