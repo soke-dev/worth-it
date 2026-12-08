@@ -27,18 +27,36 @@ export class ApiError extends Error {
 let onUnauthorized: (() => void) | null = null
 export const setUnauthorizedHandler = (fn: () => void) => (onUnauthorized = fn)
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/**
+ * Coming back from the wallet app, Android often hands us a pooled connection that died while we were in the
+ * background, so the first request or two fail before reaching the server. Retry those network-level failures
+ * (never HTTP errors) a few times before telling the user there is no connection.
+ */
+async function fetchWithRetry(url: string, init: RequestInit) {
+  const waits = [0, 400, 1200, 2500]
+  for (let i = 0; ; i++) {
+    const abort = new AbortController()
+    const timer = setTimeout(() => abort.abort(), 20_000)
+    try {
+      return await fetch(url, { ...init, signal: abort.signal })
+    } catch {
+      if (i >= waits.length - 1) throw new ApiError(0, 'No connection. Check your internet and try again.')
+      await sleep(waits[i + 1])
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+}
+
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   if (!API_URL) throw new ApiError(0, 'EXPO_PUBLIC_API_URL is not set in apps/mobile/.env')
-  let res: Response
-  try {
-    res = await fetch(`${API_URL}/v1${path}`, {
-      method: init.method ?? (init.body ? 'POST' : 'GET'),
-      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
-      body: init.body ? JSON.stringify(init.body) : undefined,
-    })
-  } catch {
-    throw new ApiError(0, 'No connection. Check your internet and try again.')
-  }
+  const res = await fetchWithRetry(`${API_URL}/v1${path}`, {
+    method: init.method ?? (init.body ? 'POST' : 'GET'),
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: init.body ? JSON.stringify(init.body) : undefined,
+  })
   const json = await res.json().catch(() => ({}))
   if (res.status === 401 && token) onUnauthorized?.()
   if (!res.ok) throw new ApiError(res.status, (json as { error?: string }).error ?? `Request failed (${res.status})`)

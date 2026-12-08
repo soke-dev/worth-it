@@ -145,6 +145,8 @@ export async function assertWithinLimits(wallet: string) {
 export async function submitSigned(paymentId: string, wallet: string, signedB64: string) {
   const [row] = await db()`select * from payments where id = ${paymentId} and wallet = ${wallet}`
   if (!row) fail(404, 'Payment not found')
+  // A repeat of a payment that already landed (e.g. the app retried after a dropped response) is a success, not an error.
+  if (row.status === 'confirmed') return { status: 'confirmed' as const, signature: row.signature as string }
   if (row.status !== 'built') fail(409, `Payment is already ${row.status}`)
 
   let tx: VersionedTransaction
