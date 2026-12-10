@@ -3,3 +3,4 @@ apps/mobile/
 **/dist/
 .git/
 *.apk
+demo/
