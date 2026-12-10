@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/soke-dev/worth-it/releases/download/v0.1.0/worth-it.2.apk"><b>Download the APK</b></a> ·
+  <a href="https://worth-it.up.railway.app">Website</a> ·
   <a href="#demo">Demo video</a> ·
   <a href="#try-it-in-2-minutes">Try it</a> ·
   <a href="#coingecko-at-the-core">CoinGecko</a> ·
@@ -23,7 +24,8 @@
 
 Crypto prices mean nothing until you're standing in front of something you want. "SOL is $160" doesn't tell you
 whether you can afford the ₦450,000 headphones on the shelf in Ikeja, or whether waiting a week would have made them
-cheaper in your tokens. And if you can afford them, paying a shop in crypto still means swaps, addresses and fees.
+cheaper in your tokens. And if you can afford them, paying a shop in crypto still means swaps, addresses and fees,
+and most shops here don't take crypto at all: they take bank transfers.
 
 ## What Worth It does
 
@@ -32,15 +34,17 @@ Worth It opens on the camera. What you point it at decides what happens.
 | You point at | Worth It shows | Then you can |
 |---|---|---|
 | **A price tag** (₦450,000, $299, £80) | What it costs in SOL, USDC, SKR and every safe token you hold, whether your wallet covers it, and what the same price cost you 30 days ago | **Pay** the shop's Solana Pay QR with any token, or **Save for it** |
-| **A receipt** | Each line as an item | **Split**: friends scan your code, claim what they had and pay in any token; you get USDC |
+| **A receipt** | Each line as an item, with VAT shared in proportion | **Split**: share one link (WhatsApp or anywhere); friends tap it, claim what they had and pay in any token; you get USDC |
 | **A shop's Solana Pay QR** | The amount and shop | Pay in one wallet approval; the shop receives USDC |
+| **A shop's "pay by transfer" sign** | The bank, 10-digit account number and account name, read on the phone | Pay in crypto; the shop receives an ordinary **naira bank transfer** |
 
-Goals keep watching: the moment your wallet covers something you saved for, you get a push, with one tap to pay.
+Goals show how close you are every time you open the app; when your wallet covers the price, the goal says so, with
+one tap to pay. Every payment, save and split share is listed under **Wallet › Activity**.
 
 **Nigeria first** (naira prices, Lagos shops), but any local currency works: NGN, USD, GBP, EUR, KES, GHS, ZAR.
 
-**Why only on a phone:** the camera reads the tag in the shop, the wallet is in your pocket, and the alert reaches you
-when the price is right.
+**Why only on a phone:** the camera reads the tag (or the shop's bank sign) in the shop, and the wallet that pays is
+already in your pocket.
 
 ## Demo
 
@@ -55,6 +59,8 @@ Demo video: _coming soon_
 3. Open Worth It and tap **Connect wallet**. Your wallet asks once to connect and sign in; nothing moves.
 4. Point the camera at any price tag, or tap the keypad to type one, like `450000`.
 5. Pick a token to see the cost, the coverage and the 30-day line. Tap **Save for it** or **Pay**.
+6. On **Pay**, scan the shop's Solana Pay code, or tap the shutter on its "pay by transfer" sign (or type the bank
+   details) to pay a bank-only shop in naira.
 
 Worth It runs on **Solana mainnet** and pays the network fee for every transaction, so connecting and signing in costs
 nothing.
@@ -83,10 +89,17 @@ the admin console tracks calls, errors, latency, cache hit rate and monthly usag
   server-issued single-use nonce verified on the backend. Every payment is signed in the user's wallet: Seeker
   Wallet, Phantom, Solflare or any MWA wallet.
 - **We pay the fees.** The backend builds each transaction with its own fee wallet as fee payer, and pays the rent for
-  any new token account. The user's wallet signs; the server checks the signed transaction is byte-for-byte the one it
-  built, then adds its signature and sends it. Daily limits per wallet and overall cap the spend.
+  any new token account. The user's wallet signs; the server checks every instruction it built is still there and
+  unchanged, allowing only a capped priority fee or read-only Lighthouse checks that some wallets add, then adds its
+  signature and sends it. Daily limits per wallet and overall cap the spend.
 - **Pay with any token, the shop gets USDC.** Jupiter ExactOut swaps the user's token into the exact USDC amount, then
   an SPL `transferChecked` pays the shop, carrying the **Solana Pay** reference keys so the shop's checkout sees it.
+- **Bank-only shops.** For a shop that only takes transfers, the USDC goes to a settlement wallet and the shop is paid
+  in naira to the account read from its sign. Each payout is tracked (pending, then sent) and shown to the payer.
+- **Shareable splits.** A split is shared as `https://…/bill/<id>`, which opens the bill in Worth It on Android (or
+  offers the download), so friends can tap it in any chat.
+- **Verified app identity.** The site publishes Digital Asset Links (`/.well-known/assetlinks.json`) for
+  `com.worthit.app`, so wallets can verify the app over Mobile Wallet Adapter.
 - **Seeker Genesis Token perk.** Holders pay no Worth It fee, checked on chain at sign-in
   (`@solana-mobile/skr-genesis-token`).
 - **SKR.** Shown first and accepted for payment, priced through CoinGecko.
@@ -102,9 +115,10 @@ the admin console tracks calls, errors, latency, cache hit rate and monthly usag
  Camera + on-device text recognition  ──▶  /quote  ── CoinGecko proxy + cache ─▶  CoinGecko API
  Mobile Wallet Adapter (sign in, sign) ◀─▶  /pay/build  ── Jupiter quote ──────▶  Jupiter
                                            /pay/submit ── co-sign, send ──────▶  Solana mainnet (Helius RPC)
- Goals, Split, Wallet                 ──▶  Postgres: users, goals, bills, payments
- Push alerts                          ◀──  Goal worker ── Expo push
-                                           /admin: console for tokens, payments, users, alerts
+ Goals, Split, Wallet, Activity       ──▶  Postgres: users, goals, bills, payments, payouts
+ Bank sign → naira payout             ──▶  settlement wallet ── naira bank transfer to the shop
+ Split links (https …/bill/<id>)      ◀──  link page + Digital Asset Links
+                                           /admin: tokens, payments, naira payouts, users, alerts
 ```
 
 | Folder | What's inside |
@@ -141,14 +155,18 @@ No Seeker? Test with Phantom or Solflare, or Solana Mobile's Fake Wallet:
 ## Security
 
 - No API keys, RPC keys or private keys in the app or this repository. They live only in the server's environment.
-- The fee wallet only signs transactions the server built itself, compared byte for byte after the user signs.
+- The fee wallet only signs transactions the server built itself: after the user signs, every instruction is checked,
+  and only a capped priority fee or read-only Lighthouse checks may be added.
 - Users are wallets: no names or emails are stored.
 
 ## Status
 
-Working: wallet connect and sign-in, price scanning, cost in your tokens with 30-day history, Solana Pay payments with
-any token, saving for goals, goal alerts (server side), receipt splitting by QR, Seeker Genesis Token perk, SKR,
-admin console.
+Working on mainnet: wallet connect and sign-in, price scanning, cost in your tokens with 30-day history, Solana Pay
+payments with any token (gasless), paying bank-only shops in naira, saving for goals, receipt splitting with shareable
+links, payment activity, Seeker Genesis Token perk, SKR, admin console, over-the-air app updates.
+
+In progress: naira payouts are confirmed from the admin console while the payout API is connected; goal push alerts
+run on the server, and delivery to phones needs Firebase set up.
 
 Next: Android home-screen widget for goals, NFC tap to join a split, dApp Store listing.
 
