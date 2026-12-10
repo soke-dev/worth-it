@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/soke-dev/worth-it/releases/latest"><b>Download the APK</b></a> ·
+  <a href="https://github.com/soke-dev/worth-it/releases/download/v0.1.0/worth-it.2.apk"><b>Download the APK</b></a> ·
   <a href="#demo">Demo video</a> ·
   <a href="#try-it-in-2-minutes">Try it</a> ·
   <a href="#coingecko-at-the-core">CoinGecko</a> ·

@@ -18,7 +18,7 @@ links.get('/.well-known/assetlinks.json', (c) =>
   ]),
 )
 
-const APK_URL = 'https://github.com/soke-dev/worth-it/releases/latest/download/worth-it.apk'
+const APK_URL = 'https://github.com/soke-dev/worth-it/releases/download/v0.1.0/worth-it.2.apk'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!)
