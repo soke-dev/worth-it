@@ -12,11 +12,5 @@ apps/mobile/ios/
 *.keystore
 *.jks
 
-# demo video: raw recordings and renders stay local
-demo/video/public/*.mp4
-demo/video/out/
-demo/video/frames/
-demo/video/build/
-demo/video/public/vo/
-demo/video/public/music/
-demo/video/public/sfx/
+# demo video project: kept on this machine only
+demo/
