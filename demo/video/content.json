@@ -1,0 +1,17 @@
+{
+  "voice": "en-US-AvaMultilingualNeural",
+  "rate": "+8%",
+  "scenes": [
+    { "id": "hook", "vo": "You're in a shop. The tag says four hundred and fifty thousand naira, and your money is in crypto. So, is it worth it?" },
+    { "id": "connect", "vo": "This is Worth It. Connect the wallet already on your phone, approve once, and you're in. No email, no password." },
+    { "id": "scan", "vo": "Point the camera at any price tag. It's read right on your phone, and live rates from CoinGecko show what it costs in SOL, USDC or S K R, and whether your wallet covers it." },
+    { "id": "history", "vo": "Prices move, so it also shows you last month against today." },
+    { "id": "save", "vo": "Not buying today? Save for it. The money stays in your own wallet, set aside as USDC, and your goals show how close you are." },
+    { "id": "pay", "vo": "Paying is just as quick. Scan the shop's Solana Pay code and pay with any token, here S K R. Jupiter swaps it, the shop gets exactly the USDC it asked for, and you pay no gas." },
+    { "id": "transfer", "vo": "But most shops here don't take crypto. They take bank transfers. So Worth It reads their pay by transfer sign too. You pay in crypto, and Money Moves sends the shop an ordinary naira transfer." },
+    { "id": "proof", "vo": "Every payment settles on Solana, so anyone can check it." },
+    { "id": "split", "vo": "Splitting a bill? Scan the receipt, and every line becomes an item. Share one link on WhatsApp. Friends pick what they had and pay their share in any token, and you get USDC back." },
+    { "id": "wallet", "vo": "Your wallet shows every token priced live by CoinGecko, and your activity keeps every payment in one place. Seeker Genesis holders pay no Worth It fees." },
+    { "id": "outro", "vo": "Worth It. See what the world costs in your crypto, then pay, save or split it on the spot. Built on Solana, powered by CoinGecko." }
+  ]
+}

@@ -5,6 +5,19 @@ import { loadBill } from './app.js'
 // https://<host>/bill/<id>: this page opens the bill in Worth It, or offers the download.
 export const links = new Hono()
 
+// Digital Asset Links: proves this site and the Android app belong together, so wallets (over Mobile Wallet
+// Adapter) can verify Worth It's identity instead of warning that it may be impersonating another app.
+// The fingerprint is the APK signing certificate's SHA-256 (EAS keystore); it is public by design.
+const ANDROID_CERT = '89:07:42:C2:CA:67:B5:5F:1B:62:0E:07:0A:2D:17:D0:F4:01:FF:1A:51:0E:2C:86:69:39:E2:67:56:D2:0B:F7'
+links.get('/.well-known/assetlinks.json', (c) =>
+  c.json([
+    {
+      relation: ['delegate_permission/common.handle_all_urls', 'delegate_permission/common.get_login_creds'],
+      target: { namespace: 'android_app', package_name: 'com.worthit.app', sha256_cert_fingerprints: [ANDROID_CERT] },
+    },
+  ]),
+)
+
 const APK_URL = 'https://github.com/soke-dev/worth-it/releases/latest/download/worth-it.apk'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
