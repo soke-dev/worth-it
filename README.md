@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/soke-dev/worth-it/releases/download/v0.1.0/worth-it.2.apk"><b>Download the APK</b></a> ·
   <a href="https://worth-it.up.railway.app">Website</a> ·
-  <a href="#demo">Demo video</a> ·
+  <a href="https://youtu.be/hougiX4KnaM"><b>Demo video</b></a> ·
   <a href="#try-it-in-2-minutes">Try it</a> ·
   <a href="#coingecko-at-the-core">CoinGecko</a> ·
   <a href="#solana-and-seeker">Solana and Seeker</a>
@@ -78,8 +78,10 @@ that pays is already in your pocket.
 
 ## Demo
 
-<!-- Add the public demo video link here before submitting -->
-Demo video (2:53): _link coming soon_
+[![Worth It demo video](https://img.youtube.com/vi/hougiX4KnaM/maxresdefault.jpg)](https://youtu.be/hougiX4KnaM)
+
+**[Watch the demo on YouTube](https://youtu.be/hougiX4KnaM)** (2:53): the price-tag scan, Mobile Wallet Adapter sign-in,
+a gasless Solana Pay payment in SKR, paying a bank-only shop in naira, a bill split, and how it's built.
 
 ## Try it in 2 minutes
 
