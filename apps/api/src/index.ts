@@ -17,7 +17,8 @@ import { flushStats } from './stats.js'
 const server = new Hono()
 
 server.use('*', logger())
-server.use('*', secureHeaders())
+// YouTube embeds need the page's origin as referrer (error 153 without it); the default would send none.
+server.use('*', secureHeaders({ referrerPolicy: 'strict-origin-when-cross-origin' }))
 
 server.onError((err, c) => {
   if (err instanceof HTTPException) return c.json({ error: err.message }, err.status)

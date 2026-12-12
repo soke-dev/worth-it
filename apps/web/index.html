@@ -632,7 +632,7 @@ document.querySelectorAll('[data-link]').forEach((a) => {
   if (url) { a.href = url; if (a.dataset.link === 'github') { a.target = '_blank'; a.rel = 'noopener' } }
 })
 const yt = /(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/.exec(LINKS.youtube)
-if (yt) document.getElementById('video').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0" title="Worth It demo" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+if (yt) document.getElementById('video').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0" title="Worth It demo" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>`
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
