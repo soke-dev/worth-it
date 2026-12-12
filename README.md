@@ -322,5 +322,4 @@ alerts run on the server, and delivery to phones needs Firebase set up.
 
 ## Team
 
-<!-- Add team X handles before submitting -->
-Built by Soke ([@soke-dev](https://github.com/soke-dev)).
+Built by Soke: [@soke_decentra](https://x.com/soke_decentra) on X, [@soke-dev](https://github.com/soke-dev) on GitHub.
